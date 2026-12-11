@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5f3c">
+  <meta name="description" content="Waypoint WMS — a logistics transit warehouse operation and maintenance system.">
+  <title>Waypoint WMS · Every handoff, on point</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Waypoint">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/waypoint.css">
+</head>
+<body class="landing-body">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar navbar-expand-lg fixed-top site-nav" id="siteNav">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+        <img src="assets/img/logo.svg" alt="" class="brand-mark">
+        <span>Waypoint<span style="color:var(--tf-lime)">.</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav" aria-controls="landingNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="landingNav">
+        <ul class="navbar-nav mx-auto gap-lg-3">
+          <li class="nav-item"><a class="nav-link" href="#modules">Modules</a></li>
+          <li class="nav-item"><a class="nav-link" href="#workflow">Workflow</a></li>
+          <li class="nav-item"><a class="nav-link" href="#numbers">Control tower</a></li>
+          <li class="nav-item"><a class="nav-link" href="track.html">Track a shipment</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <a class="btn btn-ghost btn-sm" href="login.html">Sign in</a>
+          <a class="btn btn-lime btn-sm" href="login.html">Open dashboard <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+    <div class="hero-layer hero-glow-a" data-depth="8"></div>
+    <div class="hero-layer hero-glow-b" data-depth="12"></div>
+    <div class="hero-layer hero-grid" data-depth="15" data-speed="0.08"></div>
+    <div class="hero-layer hero-glow-line" data-depth="6"></div>
+    <div class="hero-layer hero-warehouse" data-depth="10" data-speed="0.05">
+      <img src="assets/img/warehouse.svg" alt="">
+    </div>
+
+    <!-- floating glass cards -->
+    <div class="float-card fc-a" data-depth="24" data-speed="0.11">
+      <div class="fc-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
+      <div class="fc-label">Inbound today</div>
+      <div class="fc-value">18 receipts</div>
+      <div class="fc-meta">+12% vs yesterday</div>
+    </div>
+    <div class="float-card fc-b" data-depth="32" data-speed="0.14">
+      <div class="fc-icon" style="background:#e8f1ff;color:#1f5fbf"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div class="fc-label">Stock accuracy</div>
+      <div class="fc-value">99.2%</div>
+      <div class="fc-meta"><i class="fa-solid fa-arrow-trend-up me-1"></i> +0.4% this month</div>
+    </div>
+    <div class="float-card fc-c" data-depth="20" data-speed="0.09">
+      <div class="fc-icon" style="background:#fff1d6;color:#8a5a00"><i class="fa-solid fa-clock"></i></div>
+      <div class="fc-label">Dispatch SLA</div>
+      <div class="fc-value">96.4%</div>
+      <div class="fc-meta" style="color:#ffd381">2 orders at risk</div>
+    </div>
+    <div class="float-card fc-d" data-depth="28" data-speed="0.12">
+      <div class="fc-icon" style="background:#fde8e7;color:#a52b27"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div class="fc-label">Open exceptions</div>
+      <div class="fc-value">3</div>
+      <div class="fc-meta">1 needs attention</div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-9">
+          <div class="hero-eyebrow reveal">
+            <span class="pulse-dot"></span>
+            Logistics transit warehouse · operation &amp; maintenance
+          </div>
+          <h1 class="hero-title reveal" style="--delay:.05s">
+            Move goods.<br>
+            Not <span class="accent">paperwork.</span>
+          </h1>
+          <p class="hero-sub reveal" style="--delay:.1s">
+            Waypoint connects receiving, storage, inventory, dispatch, and shipment tracking in one
+            real-time command centre — built for the pace of a transit warehouse.
+          </p>
+          <div class="hero-actions reveal" style="--delay:.15s">
+            <a href="login.html" class="btn btn-lime">Enter the workspace <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            <a href="#workflow" class="btn btn-ghost"><i class="fa-regular fa-circle-play me-2"></i>See the flow</a>
+          </div>
+          <div class="hero-stats reveal" style="--delay:.2s">
+            <div class="hero-stat"><div class="value">25k</div><div class="label">packages / day</div></div>
+            <div class="hero-stat"><div class="value">99.2%</div><div class="label">stock accuracy</div></div>
+            <div class="hero-stat"><div class="value">6</div><div class="label">core modules</div></div>
+            <div class="hero-stat"><div class="value">1</div><div class="label">source of truth</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span class="scroll-line"></span>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- ================= MODULES ================= -->
+  <section class="section modules-section" id="modules">
+    <div class="container">
+      <div class="row align-items-end g-4 mb-5">
+        <div class="col-lg-7 reveal">
+          <div class="section-label">One system, every handoff</div>
+          <h2 class="section-title">From the dock to the doorstep,<br>nothing falls through.</h2>
+        </div>
+        <div class="col-lg-5 reveal" style="--delay:.08s">
+          <p class="section-sub mb-0">
+            Every module shares the same products, locations, users, and movement ledger. That means
+            one scan, one update, one truth — across the whole warehouse.
+          </p>
+        </div>
+      </div>
+
+      <div class="row g-3 g-lg-4">
+        <div class="col-md-6 col-xl-4 reveal">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">01</span>
+            <div class="module-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <h3>User &amp; Administration</h3>
+            <p>Role-based access, audit trails, backups, settings, and the controls that keep the operation accountable.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4 reveal" style="--delay:.04s">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">02</span>
+            <div class="module-icon"><i class="fa-solid fa-cubes"></i></div>
+            <h3>Goods Registration</h3>
+            <p>Products, SKUs, barcodes, dimensions, customers, consignments, and documents in one master record.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4 reveal" style="--delay:.08s">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">03</span>
+            <div class="module-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
+            <h3>Inbound Management</h3>
+            <p>Receiving, quality checks, damage capture, discrepancy evidence, and guided put-away tasks.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4 reveal" style="--delay:.12s">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">04</span>
+            <div class="module-icon"><i class="fa-solid fa-warehouse"></i></div>
+            <h3>Inventory Management</h3>
+            <p>Live stock by location and lot, transfers, cycle counts, approvals, and expiry alerts.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4 reveal" style="--delay:.16s">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">05</span>
+            <div class="module-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <h3>Outbound &amp; Tracking</h3>
+            <p>FIFO/FEFO allocation, pick tasks, packing, dispatch, carrier handover, and a live shipment timeline.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4 reveal" style="--delay:.2s">
+          <a href="login.html" class="module-card d-block text-decoration-none">
+            <span class="module-number">06</span>
+            <div class="module-icon"><i class="fa-solid fa-chart-pie"></i></div>
+            <h3>Reports &amp; Maintenance</h3>
+            <p>Daily and monthly operations, inventory valuation, carrier performance, health, and support tickets.</p>
+            <i class="fa-solid fa-arrow-right module-arrow"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORKFLOW ================= -->
+  <section class="section workflow-section" id="workflow">
+    <div class="container">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+          <div class="workflow-copy reveal">
+            <div class="section-label">The Waypoint method</div>
+            <h2 class="section-title">A single scan<br>moves the whole chain.</h2>
+            <p class="section-sub mt-3">
+              Receiving is not a clipboard. Dispatch is not a guess. Every handoff updates the same
+              ledger, so the next person always sees the truth.
+            </p>
+            <div class="workflow-steps" id="workflowSteps">
+              <div class="workflow-step is-active" data-step="0">
+                <div class="step-no">01</div>
+                <div><h4>Receive at the dock</h4><p>Scan the consignment, capture quantity and damage, and pass QC in one pass.</p></div>
+              </div>
+              <div class="workflow-step" data-step="1">
+                <div class="step-no">02</div>
+                <div><h4>Put away with a suggestion</h4><p>Waypoint proposes a compatible location by zone, capacity, and product rules.</p></div>
+              </div>
+              <div class="workflow-step" data-step="2">
+                <div class="step-no">03</div>
+                <div><h4>Allocate and pick</h4><p>FIFO/FEFO reservations generate pick tasks ordered by aisle, rack, and bin.</p></div>
+              </div>
+              <div class="workflow-step" data-step="3">
+                <div class="step-no">04</div>
+                <div><h4>Dispatch and track</h4><p>Packages leave the dock, the shipment timeline opens, and every event is traceable.</p></div>
+              </div>
+            </div>
+            <a href="login.html" class="btn btn-tf mt-4">Try the live flow <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="workflow-visual reveal" data-parallax-scene style="--delay:.1s">
+            <div class="visual-grid" data-depth="8"></div>
+            <div class="visual-card one" data-depth="16" data-speed="0.04">
+              <div class="vc-head"><span class="vc-title">RCV-2026-0041 · Receiving</span><span class="vc-badge">DOCK D-03</span></div>
+              <div class="vc-row"><span>SKU-EL-1001 · Wireless Router</span><strong>120 / 120</strong></div>
+              <div class="mini-bar"><span style="width:100%"></span></div>
+              <div class="vc-row"><span>QC · passed</span><strong style="color:var(--tf-lime)">Ready to put away</strong></div>
+            </div>
+            <div class="visual-card two" data-depth="22" data-speed="0.07">
+              <div class="vc-head"><span class="vc-title">Put-away suggestion</span><span class="vc-badge">STO-A-01-01</span></div>
+              <div class="vc-row"><span>Aisle A · Rack 01 · Bin 01</span><strong>Capacity 62%</strong></div>
+              <div class="mini-bar"><span style="width:62%"></span></div>
+              <div class="vc-row"><span>Compatibility</span><strong>Ambient · non-hazmat</strong></div>
+            </div>
+            <div class="visual-card three" data-depth="28" data-speed="0.1">
+              <div class="vc-head"><span class="vc-title">SO-2026-0052 · Allocation</span><span class="vc-badge">FEFO</span></div>
+              <div class="vc-row"><span>Wireless Router · 30 units</span><strong>LOT-EL-2601</strong></div>
+              <div class="vc-row"><span>Pick task PK-0031</span><strong style="color:var(--tf-lime)">Ready</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="stats-band" id="numbers">
+    <div class="container position-relative">
+      <div class="row g-4 text-center text-lg-start">
+        <div class="col-6 col-lg-3 stat-big reveal">
+          <div class="num"><span data-count="25000">0</span></div>
+          <div class="lbl">packages handled per day</div>
+        </div>
+        <div class="col-6 col-lg-3 stat-big reveal" style="--delay:.08s">
+          <div class="num"><span data-count="99.2" data-decimals="1">0</span>%</div>
+          <div class="lbl">stock accuracy after counts</div>
+        </div>
+        <div class="col-6 col-lg-3 stat-big reveal" style="--delay:.16s">
+          <div class="num"><span data-count="96.4" data-decimals="1">0</span>%</div>
+          <div class="lbl">dispatch SLA</div>
+        </div>
+        <div class="col-6 col-lg-3 stat-big reveal" style="--delay:.24s">
+          <div class="num"><span data-count="150">0</span></div>
+          <div class="lbl">concurrent users supported</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta-band" id="docs">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div class="cta-grid" data-depth="8"></div>
+        <h2>Ready to run the warehouse<br>from one screen?</h2>
+        <p class="mt-3 mb-4">Sign in to the operations workspace. Receipts, stock, orders, shipments and live GPS positions are stored in MySQL and updated in real time.</p>
+        <div class="d-flex flex-wrap gap-2 position-relative" style="z-index:1">
+          <a href="login.html" class="btn btn-lime">Open the workspace <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          <a href="track.html" class="btn btn-ghost"><i class="fa-solid fa-location-crosshairs me-2"></i>Track a shipment</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="assets/img/logo.svg" alt="" width="36" height="36">
+            <span class="text-white fw-bold fs-5">Waypoint WMS</span>
+          </div>
+          <p class="small mb-0" style="max-width:380px">
+            Logistics transit warehouse operation &amp; maintenance system running on an Express API with a
+            MySQL ledger: receive, store, allocate, dispatch, track.
+          </p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-bold mb-3" style="font-size:.8rem">Product</h6>
+          <div class="d-flex flex-column gap-2 small">
+            <a href="#modules">Modules</a>
+            <a href="#workflow">Workflow</a>
+            <a href="login.html">Workspace</a>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-bold mb-3" style="font-size:.8rem">Design</h6>
+          <div class="d-flex flex-column gap-2 small">
+            <a href="../docs/02-srs.md">SRS</a>
+            <a href="../docs/03-software-architecture.md">Architecture</a>
+            <a href="../docs/04-uml-design.md">UML</a>
+            <a href="../docs/05-database-design.md">Database</a>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-bold mb-3" style="font-size:.8rem">Operations</h6>
+          <div class="d-flex flex-column gap-2 small">
+            <a href="login.html">Sign in</a>
+            <a href="track.html">Public tracking</a>
+            <a href="api/v1/health">API health</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+        <span>© 2026 Waypoint WMS · Software Design &amp; Architecture final project</span>
+        <span>Live workspace · MySQL ledger · device GPS</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/parallax.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

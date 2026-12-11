@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5f3c">
+  <title>Offline · Waypoint WMS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #10231a;
+      background: radial-gradient(1200px 600px at 15% -10%, #dff7e9 0%, #f4f8f5 55%, #e9f4ee 100%);
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      padding: 2.4rem 2rem;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(7, 43, 28, .12);
+      text-align: center;
+    }
+    img { width: 64px; height: 64px; }
+    h1 { margin: 1rem 0 .4rem; font-size: 1.5rem; letter-spacing: -.02em; }
+    p { margin: 0 0 1.4rem; color: #6b7f74; font-size: .9rem; line-height: 1.6; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-bottom: 1rem;
+      padding: .35rem .7rem;
+      border-radius: 999px;
+      background: #fff4e5;
+      color: #a15c00;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    button {
+      width: 100%;
+      padding: .8rem 1.2rem;
+      border: 0;
+      border-radius: 12px;
+      background: #0b5f3c;
+      color: #b9f6d3;
+      font-weight: 800;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    button:hover { background: #0d7049; }
+    small { display: block; margin-top: 1rem; color: #9aada1; font-size: .7rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="assets/img/logo.svg" alt="Waypoint">
+    <div class="badge"><i>●</i> Offline</div>
+    <h1>No connection right now</h1>
+    <p>The Waypoint shell is available, but live stock, orders and shipment positions need the warehouse server. Reconnect to Wi-Fi and try again.</p>
+    <button type="button" onclick="window.location.reload()">Try again</button>
+    <small>Waypoint WMS · Shanghai distribution hub</small>
+  </main>
+</body>
+</html>

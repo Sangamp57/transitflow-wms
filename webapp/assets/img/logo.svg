@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Waypoint logo">
+  <rect width="64" height="64" rx="17" fill="#f4f8f5"/>
+  <path d="M10 20.5h44M10 43.5h44" stroke="#0b5f3c" stroke-width="1" opacity=".07"/>
+  <path d="M13 44c8.5 0 7.5-25 19-25s10.5 25 19 25" fill="none" stroke="#0b5f3c" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="13" cy="44" r="4" fill="#0b5f3c"/>
+  <circle cx="32" cy="19" r="4" fill="#0b5f3c"/>
+  <circle cx="51" cy="44" r="6" fill="#1f9d63"/>
+  <circle cx="51" cy="44" r="2.1" fill="#f4f8f5"/>
+</svg>

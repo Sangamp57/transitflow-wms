@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" fill="none">
+  <g opacity=".95">
+    <path d="M0 330h1600v190H0z" fill="#07140e"/>
+    <path d="M0 330 160 270h1280l160 60v16H0v-16Z" fill="#0b2117"/>
+    <path d="M120 330V190h240v140M440 330V160h250v170M770 330V210h250v120M1100 330V175h260v155" stroke="#173a29" stroke-width="12"/>
+    <path d="M120 230h240M440 210h250M770 250h250M1100 225h260" stroke="#173a29" stroke-width="8"/>
+    <g fill="#123022">
+      <rect x="150" y="250" width="58" height="42" rx="3"/>
+      <rect x="222" y="262" width="52" height="30" rx="3"/>
+      <rect x="292" y="240" width="46" height="52" rx="3"/>
+      <rect x="468" y="224" width="62" height="44" rx="3"/>
+      <rect x="548" y="236" width="50" height="32" rx="3"/>
+      <rect x="614" y="214" width="54" height="54" rx="3"/>
+      <rect x="800" y="268" width="60" height="38" rx="3"/>
+      <rect x="878" y="252" width="48" height="54" rx="3"/>
+      <rect x="944" y="272" width="50" height="34" rx="3"/>
+      <rect x="1132" y="242" width="66" height="42" rx="3"/>
+      <rect x="1216" y="258" width="52" height="26" rx="3"/>
+      <rect x="1284" y="232" width="46" height="52" rx="3"/>
+    </g>
+    <g stroke="#2b6b49" stroke-width="2" opacity=".55">
+      <path d="M0 470h1600M0 500h1600"/>
+      <path d="M120 330v190M360 330v190M440 330v190M690 330v190M770 330v190M1020 330v190M1100 330v190M1360 330v190"/>
+    </g>
+    <g fill="#9ee37d" opacity=".55">
+      <circle cx="120" cy="330" r="4"/><circle cx="360" cy="330" r="4"/><circle cx="440" cy="330" r="4"/><circle cx="690" cy="330" r="4"/><circle cx="770" cy="330" r="4"/><circle cx="1020" cy="330" r="4"/><circle cx="1100" cy="330" r="4"/><circle cx="1360" cy="330" r="4"/>
+    </g>
+    <path d="M250 390h150l24 44H226l24-44Z" fill="#0d2519" stroke="#205038" stroke-width="2"/>
+    <circle cx="270" cy="440" r="12" fill="#07140e" stroke="#2b6b49" stroke-width="3"/>
+    <circle cx="402" cy="440" r="12" fill="#07140e" stroke="#2b6b49" stroke-width="3"/>
+    <g transform="translate(940 350)">
+      <rect x="0" y="0" width="76" height="58" rx="4" fill="#0d2519" stroke="#205038" stroke-width="2"/>
+      <rect x="12" y="12" width="18" height="14" rx="2" fill="#2b6b49"/>
+      <rect x="44" y="32" width="18" height="14" rx="2" fill="#2b6b49"/>
+    </g>
+    <g stroke="#3b8a61" stroke-width="2" opacity=".5">
+      <path d="M760 120h60l24 34h60"/><path d="M760 120v-42h80"/>
+    </g>
+  </g>
+</svg>

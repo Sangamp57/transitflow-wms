@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5f3c">
+  <title>Track a shipment · Waypoint</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Waypoint">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/waypoint.css">
+</head>
+<body class="track-body">
+
+  <nav class="site-nav scrolled track-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="index.html" class="navbar-brand d-inline-flex align-items-center gap-2">
+        <img src="assets/img/logo.svg" alt="" width="38" height="38">
+        <span>Waypoint<span style="color:var(--tf-lime)">.</span></span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="index.html" class="btn btn-ghost btn-sm d-none d-sm-inline-flex"><i class="fa-solid fa-arrow-left me-1"></i> Home</a>
+        <a href="login.html" class="btn btn-lime btn-sm"><i class="fa-solid fa-right-to-bracket me-1"></i> Workspace</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="track-shell">
+    <div class="container">
+      <div class="track-hero">
+        <div class="hero-eyebrow" style="margin-bottom:1rem"><span class="pulse-dot"></span> Public shipment tracking</div>
+        <h1>Where is my shipment<span class="accent">?</span></h1>
+        <p>Enter the tracking number printed on your dispatch note. Positions are updated from the carrier network and, when available, the courier's device GPS.</p>
+        <form id="trackForm" class="track-form">
+          <div class="track-input">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="trackingInput" name="tracking" type="text" placeholder="e.g. SF5566778899" autocomplete="off" spellcheck="false" required>
+          </div>
+          <button type="submit" class="btn btn-lime">
+            <span class="track-button-label">Track shipment</span>
+            <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div id="trackError" class="track-error d-none" role="alert"></div>
+      </div>
+
+      <section id="trackResult" class="d-none">
+        <div class="track-summary">
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+            <div>
+              <div class="track-kicker">Shipment</div>
+              <h2 id="trackShipmentNo">—</h2>
+              <div class="track-sub" id="trackShipmentMeta">—</div>
+            </div>
+            <div class="text-end">
+              <span id="trackStatus" class="badge-soft badge-green">—</span>
+              <div class="track-live"><span class="pulse-dot"></span> <span id="trackLastPing">Awaiting position</span></div>
+            </div>
+          </div>
+          <div class="track-progress">
+            <div class="track-progress-head">
+              <span>Journey progress</span>
+              <strong id="trackProgressLabel">0%</strong>
+            </div>
+            <div class="progress-thin"><div class="progress-bar" id="trackProgressBar" style="width:0%"></div></div>
+          </div>
+          <div class="track-stats">
+            <div class="stat-tile"><div class="label">Destination</div><div class="value" id="trackDestination">—</div></div>
+            <div class="stat-tile"><div class="label">Estimated arrival</div><div class="value" id="trackEta">—</div></div>
+            <div class="stat-tile"><div class="label">Speed</div><div class="value" id="trackSpeed">—</div></div>
+            <div class="stat-tile"><div class="label">Distance remaining</div><div class="value" id="trackRemaining">—</div></div>
+          </div>
+        </div>
+
+        <div class="row g-4 mt-0">
+          <div class="col-lg-7">
+            <div class="panel h-100 track-map-panel">
+              <div class="panel-head">
+                <div><h3>Live position</h3><div class="sub">OpenStreetMap · refreshed automatically</div></div>
+                <span class="badge-soft badge-green"><span class="status-dot"></span> Live</span>
+              </div>
+              <div class="panel-body">
+                <div id="publicMap" class="public-map"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="panel h-100">
+              <div class="panel-head"><div><h3>Shipment timeline</h3><div class="sub">Carrier scans and delivery events</div></div></div>
+              <div class="panel-body">
+                <ul class="timeline" id="trackTimeline"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="trackEmpty" class="track-empty">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-4">
+            <div class="track-empty-card"><i class="fa-solid fa-location-crosshairs"></i><strong>Live GPS</strong><span>Courier devices and carrier scans feed the same position ledger.</span></div>
+          </div>
+          <div class="col-md-4">
+            <div class="track-empty-card"><i class="fa-solid fa-clock-rotate-left"></i><strong>Full timeline</strong><span>Every pickup, transit hub, delivery attempt and signature in one place.</span></div>
+          </div>
+          <div class="col-md-4">
+            <div class="track-empty-card"><i class="fa-solid fa-shield-halved"></i><strong>No sign-in needed</strong><span>Only the tracking number is required to read a shipment's public status.</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="track-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span>Waypoint Warehouse Management · Shanghai Transit Hub</span>
+      <span>Positions are approximate and refreshed every few seconds.</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/js/track.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>
