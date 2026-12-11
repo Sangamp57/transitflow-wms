@@ -56,10 +56,12 @@ npm start
 
 - Node.js 18 or newer
 - MySQL 8.0
-- Windows PowerShell for the bundled database scripts
 - A modern browser
+- Windows PowerShell for the bundled database scripts
 
-The project expects MySQL on `127.0.0.1:3307` by default. The database scripts can start a dedicated MySQL instance from this folder.
+The project expects MySQL on `127.0.0.1:3307` by default. The `mysql:start` and `mysql:stop` scripts start a dedicated MySQL instance from this folder and are written for Windows.
+
+On macOS or Linux, use an existing MySQL 8 server, set the `MYSQL_*` values in `.env`, and run `npm run db:setup` once. Create the `.env` file with `cp .env.example .env` instead of `Copy-Item`.
 
 ## Detailed setup
 
@@ -166,6 +168,16 @@ The generated certificate files are local development material and are ignored b
 | The page looks outdated | Press `Ctrl + F5` to bypass the browser cache. The PWA service worker also updates on a normal reload. |
 | Database setup needs a clean start | Run `npm run db:setup`. This is destructive and resets all demo data. |
 
+## Testing
+
+Run the unit tests for the shared utility and security helpers:
+
+```powershell
+npm test
+```
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the same tests on Node 20 and 22 for every push to `main`. The API and browser flows are also validated manually; a full end-to-end suite is listed as future work in [`docs/00-as-built.md`](docs/00-as-built.md).
+
 ## API overview
 
 All API routes are under `/api/v1`. Authentication uses a bearer token returned by `POST /auth/login`.
@@ -189,12 +201,16 @@ See `docs/06-api-design.md` for the detailed API contract.
 
 ```text
 .
+├── .github/workflows/ci.yml
 ├── server/
 │   ├── index.js, api.js, config.js, db.js
 │   ├── routes/
 │   ├── stocktakes.js, waves.js, events.js
 │   ├── tracking.js, serialize.js, security.js, audit.js
 │   └── setup.js, seed.js
+├── test/
+│   ├── util.test.js
+│   └── security.test.js
 ├── webapp/
 │   ├── index.html, login.html, register.html
 │   ├── app.html, track.html, offline.html
@@ -205,6 +221,7 @@ See `docs/06-api-design.md` for the detailed API contract.
 │   ├── start-mysql.ps1, stop-mysql.ps1
 ├── docs/
 ├── scripts/
+├── LICENSE
 └── README.md
 ```
 
@@ -216,8 +233,13 @@ See `docs/06-api-design.md` for the detailed API contract.
 - The application is a course/demo project. It has not been hardened for public production use.
 - Local certificates, uploads, logs, `node_modules` and runtime files are excluded from version control.
 
+## License
+
+This project is released under the [MIT License](LICENSE).
+
 ## Documentation
 
+- [As-built implementation](docs/00-as-built.md)
 - [Project proposal](docs/01-project-proposal.md)
 - [Requirements specification](docs/02-srs.md)
 - [Software architecture](docs/03-software-architecture.md)

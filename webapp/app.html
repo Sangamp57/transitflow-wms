@@ -19,6 +19,8 @@
 </head>
 <body class="app-body">
 
+  <a class="skip-link" href="#viewRoot">Skip to main content</a>
+
   <div class="app-ambient" aria-hidden="true">
     <span class="ambient-orb orb-a" data-depth="14" data-speed="0.035"></span>
     <span class="ambient-orb orb-b" data-depth="20" data-speed="0.055"></span>
@@ -59,7 +61,7 @@
 
     <div class="app-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input id="globalSearch" type="search" placeholder="Search this view — SKU, receipt, order, location…" autocomplete="off">
+      <input id="globalSearch" type="search" placeholder="Search this view — SKU, receipt, order, location…" autocomplete="off" aria-label="Search the current view">
     </div>
 
     <div class="app-nav-actions">
@@ -108,7 +110,7 @@
   <!-- ================= MAIN CONTENT ================= -->
   <main class="app-main">
     <div class="app-content">
-      <div id="viewRoot" aria-live="polite"></div>
+      <div id="viewRoot" aria-live="polite" tabindex="-1"></div>
     </div>
   </main>
 

@@ -1,7 +1,9 @@
 # 8. Software Test Plan and Report Template
 
 **System:** Waypoint WMS  
-**Test levels:** Unit → Integration → API → End-to-end → Non-functional → User acceptance
+**Test levels:** Unit → API/browser validation → User acceptance
+
+> **As-built note:** The delivered repository has unit tests for the shared utility and security helpers (`npm test`) plus manual API and browser validation. The broader test strategy below is the target plan; Testcontainers, Playwright, k6 and OWASP ZAP are not installed in the current course release. See [`00-as-built.md`](00-as-built.md).
 
 ---
 
@@ -30,7 +32,7 @@
 
 - Third-party carrier internal systems.
 - Load testing beyond the stated 150 concurrent users / 25k packages per day target.
-- Penetration testing of the hosting infrastructure (a baseline OWASP ZAP scan is included).
+- Penetration testing of the hosting infrastructure (a baseline OWASP ZAP scan is future work).
 - Native mobile applications (not in release 1).
 
 ---
@@ -51,29 +53,28 @@
 
 | Level | Tool | Scope | Owner |
 |-------|------|-------|-------|
-| Unit | JUnit 5, Mockito, AssertJ | Entities, value objects, allocation policies, state machines | Developers |
-| Integration | Spring Boot Test, Testcontainers (PostgreSQL, Redis, MinIO) | Repositories, transactions, migrations, outbox | Developers |
-| API contract | REST Assured / Spring MockMvc | Status codes, validation, RBAC, error format | Developers + QA |
-| E2E | Playwright | Critical user journeys in the browser | QA |
-| Performance | k6 | Read/write latency, concurrency, report generation | QA + developers |
-| Security | OWASP ZAP baseline, dependency scan | Auth, access control, injection, headers | QA |
+| Unit | Node test runner (`node:test`) | Utility formatting, validation helpers, password hashing, permissions | Developers |
+| API validation | Browser dev tools / curl-style requests | Status codes, validation, RBAC, stock workflows | Developers |
+| Browser validation | Manual desktop and mobile checks | Critical user journeys and responsive inventory views | Developers |
+| E2E automation | Future: Playwright | Critical journeys in CI | Future work |
+| Performance | Future: k6 or autocannon | Read/write latency and concurrency | Future work |
+| Security | Manual review plus dependency scan | Auth, access control, injection, headers | Developers |
 | UAT | Manual scripted scenarios | Business acceptance with the manager persona | Product owner / instructor |
 
 ### Test data
 
-- `server/seed.js` / `database/mysql/schema.sql` for the working application's seeded data.
-- A dedicated test fixture factory creates unique SKUs, receipt numbers, and orders per run.
-- Concurrency tests use two database sessions/threads.
-- Webhook tests use signed payloads with known secrets.
-- Performance tests generate 100k inventory rows and 1M movement rows.
+- `npm run db:seed` loads the demo data from `server/seed.js` and `database/mysql/schema.sql`.
+- Unit tests use fixed inputs and do not connect to MySQL.
+- API and browser checks use the seeded manager account and the demo data.
+- A full fixture factory and concurrency harness are future work.
 
 ### Environments
 
 | Environment | Purpose | Data |
 |-------------|---------|------|
-| Local | Developer unit/integration tests | Testcontainers, ephemeral |
-| CI | Automated regression on every pull request | Ephemeral PostgreSQL + seeded reference data |
-| Staging | E2E, performance, security, UAT | Anonymised copy of seeded data |
+| Local | Unit tests plus API/browser checks | Seeded local MySQL database |
+| CI | Unit regression on every push | No database required; `npm test` only |
+| Staging | Future E2E, performance and security testing | Anonymised copy of seeded data |
 | Production | Live | Real data; smoke tests only |
 
 ---
@@ -200,7 +201,7 @@
 | TC-ST-06 | FR-ST-05 | Raise, assign, resolve exception | Status transitions; resolution note required to close |
 | TC-ST-07 | FR-ST-06 | Upload POD and mark delivered | POD linked; recipient/delivery time stored |
 | TC-ST-08 | FR-ST-04 | Open timeline | Events chronological with source/location |
-| TC-ST-09 | FR-ST-07 | Dispatch notification fails | Shipment remains dispatched; outbox retries; no rollback |
+| TC-ST-09 | FR-ST-07 | Dispatch notification fails | Shipment remains dispatched; failure is logged and retried; no rollback |
 
 ### 8.5.7 Reports and maintenance (RM)
 
@@ -242,7 +243,7 @@
 6. Shipment timeline receives a valid carrier webhook; status becomes IN_TRANSIT.
 7. Carrier sends DELIVERED; clerk uploads POD.
 8. Manager shipment report shows on-time delivery.
-9. Customer notification is recorded in the outbox/notification log.
+9. Customer notification is recorded in the in-app notification log.
 
 **Pass:** no negative stock, correct shipment state, timeline complete, report accurate.
 
@@ -287,7 +288,7 @@
 | TC-SE-04 | Stored XSS in product name/notes | Rendered encoded; no script execution |
 | TC-SE-05 | Webhook replay and signature tampering | Rejected |
 | TC-SE-06 | Expired/revoked access and refresh tokens | 401 |
-| TC-SE-07 | OWASP ZAP baseline scan | No high/critical findings |
+| TC-SE-07 | Manual security review (ZAP baseline is future work) | No known high/critical issues in reviewed flows |
 | TC-SE-08 | Dependency and container scan | No critical vulnerabilities |
 | TC-SE-09 | Sensitive data in logs/responses | Passwords, tokens, secrets absent |
 | TC-SE-10 | File upload with executable MIME type | Rejected |
@@ -297,7 +298,7 @@
 | ID | Test | Expected |
 |----|------|----------|
 | TC-AV-01 | Kill the API during a transaction | Transaction rolls back; no partial stock |
-| TC-AV-02 | Database restart during outbox processing | Events remain pending; retried after restart |
+| TC-AV-02 | Database restart during a stock transaction | Transaction rolls back; no partial movement is written |
 | TC-AV-03 | Restore latest backup into staging | Data consistent; RTO ≤ 4 h, RPO ≤ 15 min |
 | TC-AV-04 | Carrier API timeout | Circuit breaker opens; dispatch still succeeds with manual tracking |
 | TC-AV-05 | Disk usage alert | Health dashboard shows warning before failure |
@@ -320,12 +321,12 @@
 - CI runs unit + integration + API tests on every pull request.
 - Nightly runs E2E, migration, and contract tests.
 - Weekly runs performance smoke and ZAP baseline on staging.
-- Test reports are published as CI artifacts (JUnit XML, Playwright HTML, k6 summary).
+- Unit test output is produced by `npm test`; Playwright and performance reports are future work.
 
 Suggested CI pipeline:
 
 ```text
-lint → unit → integration (Testcontainers) → build → API contract
+install → unit tests (`node:test`) → package → smoke check
      → deploy staging → E2E → performance smoke → security scan → report
 ```
 
@@ -381,7 +382,7 @@ Defect workflow: New → Triaged → In Progress → Fixed → Ready for Retest 
 | Carrier APIs unavailable in the lab | Mock server + recorded payloads; manual tracking path always tested |
 | Concurrency bugs are intermittent | Repeated stress tests and deterministic lock-order tests |
 | E2E tests are flaky | Stable selectors, seeded data, retries only for network flakiness |
-| Time lost to environment issues | Docker Compose one-command environment; health checks in CI |
+| Time lost to environment issues | Documented local Node/MySQL setup; health endpoint; one-command seed |
 | Security scan noise | Baseline + triage; focus on high/critical findings |
 
 ---
@@ -390,9 +391,9 @@ Defect workflow: New → Triaged → In Progress → Fixed → Ready for Retest 
 
 1. Test plan (this document).
 2. Requirement coverage report.
-3. Automated test results (JUnit/Playwright artifacts).
+3. Automated unit-test results from `npm test`.
 4. API test collection (Postman/Bruno or REST Assured report).
-5. Performance test summary (k6).
+5. Performance test summary (future work; k6 or autocannon).
 6. Security scan report (ZAP baseline).
 7. Backup/restore drill record.
 8. UAT sign-off sheet.

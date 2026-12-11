@@ -12,7 +12,8 @@
     "db:setup": "node server/setup.js && node server/seed.js",
     "mysql:start": "powershell -ExecutionPolicy Bypass -File database/mysql/start-mysql.ps1",
     "mysql:stop": "powershell -ExecutionPolicy Bypass -File database/mysql/stop-mysql.ps1",
-    "https:setup": "powershell -ExecutionPolicy Bypass -File scripts/setup-https.ps1"
+    "https:setup": "powershell -ExecutionPolicy Bypass -File scripts/setup-https.ps1",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"

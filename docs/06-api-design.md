@@ -1,9 +1,11 @@
 # 6. REST API Design
 
 **Base URL:** `/api/v1`  
-**Format:** JSON (UTF-8), ISO-8601 timestamps in UTC  
-**Authentication:** `Authorization: Bearer <access-token>`  
+**Format:** JSON (UTF-8), ISO-8601 timestamps where returned  
+**Authentication:** `Authorization: Bearer <session-token>`  
 **Authorization:** permission code required per endpoint (see [`02-srs.md`](02-srs.md) for the role model)
+
+> **As-built note:** The delivered API uses server-side sessions, not JWT access/refresh tokens. Endpoints marked as future work in this document are not mounted in the current server. See [`00-as-built.md`](00-as-built.md).
 
 ---
 
@@ -137,13 +139,12 @@ The API returns `403` even if the UI hides the action.
 
 | Method | Path | Permission | Purpose |
 |--------|------|------------|---------|
-| POST | `/auth/login` | public | Authenticate and receive access/refresh tokens |
-| POST | `/auth/refresh` | public | Rotate refresh token and issue a new access token |
-| POST | `/auth/logout` | authenticated | Revoke the current refresh token |
-| GET | `/auth/me` | authenticated | Current user, roles, permissions |
+| POST | `/auth/register` | public | Request a new account |
+| GET | `/auth/registration-status` | public | Check whether an account was approved |
+| POST | `/auth/login` | public | Authenticate and create a server-side session |
+| POST | `/auth/logout` | authenticated | Destroy the current session |
+| GET | `/auth/me` | authenticated | Current user, role and permissions |
 | POST | `/auth/change-password` | authenticated | Change own password |
-| POST | `/auth/forgot-password` | public | Send a reset link |
-| POST | `/auth/reset-password` | public | Consume a reset token |
 
 ### 6.2.2 Users, roles, audit, settings, backups
 
@@ -287,9 +288,9 @@ The API returns `403` even if the UI hides the action.
 | GET | `/notifications` | `notification:read` | Inbox |
 | POST | `/notifications/{id}/read` | `notification:read` | Mark read |
 | POST | `/notifications/read-all` | `notification:read` | Mark all read |
-| GET | `/system/health` | `health:read` | Component health |
-| GET | `/system/outbox` | `health:read` | Outbox status/dead letters |
-| POST | `/system/outbox/{id}/retry` | `health:read` | Retry a dead event |
+| GET | `/health` | public | API and database health |
+| GET | `/events/stream` | authenticated | Server-sent notifications |
+| GET | `/tracking/stream` | shipment | Live shipment positions |
 
 ---
 
@@ -309,21 +310,21 @@ Content-Type: application/json
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-  "accessTokenExpiresAt": "2026-11-05T09:30:00Z",
-  "refreshToken": "5d0f...",
-  "refreshTokenExpiresAt": "2026-11-12T09:15:00Z",
+  "token": "session-token-value",
   "user": {
     "id": 3,
-    "employeeCode": "EMP-0003",
-    "fullName": "Wang Fang",
-    "roles": ["INBOUND_CLERK"],
-    "permissions": ["goods:read", "inbound:read", "inbound:receive", "inbound:putaway", "..."]
-  }
+    "name": "Wang Fang",
+    "initials": "WF",
+    "role": "Inbound Clerk",
+    "email": "inbound@transitflow.local",
+    "title": "Receiving dock",
+    "permissions": ["inbound", "goods", "inventory"]
+  },
+  "permissions": ["inbound", "goods", "inventory"]
 }
 ```
 
-`mustChangePassword` is returned as `true` for admin-reset accounts; the SPA forces the change screen.
+The token is stored by the browser and sent as `Authorization: Bearer <token>` on later requests. Logout destroys the server-side session.
 
 ### 6.3.2 Create a receipt
 

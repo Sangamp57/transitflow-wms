@@ -557,7 +557,7 @@
       return '<div class="sidebar-section">' + esc(group.label) + "</div>" +
         '<ul class="sidebar-nav">' + visible.map(function (item) {
           const count = item.count ? navCount(item.count) : 0;
-          return '<li><a href="#' + esc(item.view) + '" data-view="' + esc(item.view) + '" class="' + (state.view === item.view ? "active" : "") + '">' +
+          return '<li><a href="#' + esc(item.view) + '" data-view="' + esc(item.view) + '" class="' + (state.view === item.view ? "active" : "") + '"' + (state.view === item.view ? ' aria-current="page"' : "") + '>' +
             '<i class="fa-solid ' + esc(item.icon) + '"></i><span>' + esc(item.label) + "</span>" +
             (count > 0 ? '<span class="nav-count">' + count + "</span>" : "") + "</a></li>";
         }).join("") + "</ul>";

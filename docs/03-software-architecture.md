@@ -3,6 +3,8 @@
 **System:** Waypoint WMS  
 **Architecture style:** Modular monolith with clean layering and event-driven side effects
 
+> **As-built note:** The delivered implementation uses a vanilla JavaScript client, Express 5, MySQL 8 and local file storage. Sections that mention React, Spring Boot, PostgreSQL, Redis, MinIO or an outbox worker describe the original reference architecture or future options, not required runtime dependencies. See [`00-as-built.md`](00-as-built.md).
+
 ---
 
 ## 3.1 Purpose and scope
@@ -39,18 +41,18 @@ The architecture is technology-neutral at the logical level; a reference impleme
 - Single-warehouse release; 150 concurrent users; 25k packages/day.
 - Small team and one semester, so operational complexity must stay low.
 - ACID correctness of stock is more important than horizontal write scalability.
-- Must run on Docker Compose on a single host for the prototype.
+- Must run on a single local machine with Node.js and MySQL for the prototype.
 - External carrier APIs are unreliable and heterogeneous.
 
 ### 3.2.3 Key trade-offs
 
 | Decision | Benefit | Cost | Mitigation |
 |----------|---------|------|------------|
-| Modular monolith instead of microservices | Simple transactions, deployment, and debugging | Modules share a process and database | Enforce module boundaries with ArchUnit; extract later if needed |
-| PostgreSQL instead of NoSQL | ACID, constraints, relational reporting | Vertical write scaling limits | Indexing, read replicas later, archival |
-| Synchronous REST for user actions | Immediate feedback and simple error handling | Coupling to API availability | Client retries with idempotency keys |
-| Transactional outbox for side effects | Reliable notifications/carrier calls | Slight delay and extra table | Polling worker every few seconds |
-| Single database for reporting | Simpler consistency | Reports may compete with OLTP | Read-only reporting views and off-peak scheduling |
+| Modular monolith instead of microservices | Simple transactions, deployment and debugging | Modules share a process and database | Keep route and service boundaries explicit; extract later if needed |
+| MySQL instead of NoSQL | ACID, constraints and relational reporting | Vertical write scaling limits | Indexing, read replicas later, archival |
+| Synchronous REST for user actions | Immediate feedback and simple error handling | Coupling to API availability | Client validation and clear error messages |
+| After-commit notifications | Failures do not roll back a stock transaction | A notification can be missed | Log and retry; the ledger remains authoritative |
+| Single database for reporting | Simpler consistency | Reports may compete with OLTP | Indexed read queries and off-peak scheduling |
 
 ---
 
@@ -74,7 +76,7 @@ Waypoint is a **modular monolith** organised around the six course-level busines
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Dependency rule: **outer layers depend on inner layers, never the reverse.** The domain layer has no dependency on Spring, JPA, or HTTP.
+Dependency rule: **route modules call shared services and data helpers; data helpers do not import routes, and browser code never imports server code.**
 
 ### 3.3.2 Alternatives considered
 
@@ -115,24 +117,24 @@ Typical flow: staff use the SPA over HTTPS; the API calls carrier and notificati
 ### 3.4.2 Level 2 — Containers
 
 
-| Container | Responsibility | Technology (reference) |
-|-----------|----------------|------------------------|
-| Web SPA | Role-based UI, forms, scanner input, dashboards | React 18 + TypeScript |
-| API application | REST endpoints, authentication, business modules, validation | Spring Boot 3 / Java 21 |
-| Background worker | Outbox publishing, carrier polling, notifications, report generation, backup scheduling | Spring Scheduler (same codebase, separate process profile) |
-| PostgreSQL | System of record, movement ledger, audit, reporting views | PostgreSQL 16 |
-| Redis | Token denylist, permission cache, rate limiting, dashboard counters | Redis 7 |
-| Object storage | Attachments, POD images, generated reports | MinIO / S3 |
-| Reverse proxy | TLS termination, static hosting, routing, compression | Nginx |
+| Container | Responsibility | As-built technology |
+|-----------|----------------|---------------------|
+| Web app / PWA | Role-based UI, forms, scanner input, dashboards, offline shell | Vanilla JavaScript, Bootstrap 5, Leaflet |
+| API application | REST endpoints, authentication, business modules, validation | Express 5 on Node.js 18+ |
+| Live event layer | Notifications and tracking positions pushed to signed-in clients | Server-sent events in the API process |
+| Tracking simulator | Demo route and position updates | In-process timer in `server/tracking.js` |
+| MySQL | System of record, movement ledger, sessions, audit, reporting | MySQL 8.0 |
+| Local uploads | Proof-of-delivery images | `server/uploads/` on the application host |
+| HTTPS workspace | Optional secure context for camera, GPS and PWA installation | Node HTTPS with local certificates |
 
-The API and worker share the same deployable artifact but run as separate processes so long-running jobs do not affect request latency.
+The API and tracking simulation run in the same Node process for the course demo, keeping deployment and debugging simple.
 
 ### 3.4.3 Level 3 — API components
 
 
 | Component | Responsibility |
 |-----------|----------------|
-| Security filter chain | JWT validation, refresh-token rotation, rate limits, CORS |
+| Security middleware | Session validation, RBAC, rate limits, body limits and CORS |
 | User & Admin module | Users, roles, permissions, settings, audit, backups |
 | Goods module | Categories, products, customers, consignments, attachments |
 | Inbound module | Receipts, QC, discrepancy, put-away tasks |
@@ -148,17 +150,16 @@ The API and worker share the same deployable artifact but run as separate proces
 ### 3.4.4 Level 4 — Deployment
 
 
-Release 1 deployment:
+Course release deployment:
 
-- One Linux host (or VM) running Docker Compose.
-- Nginx exposes 443 and serves the SPA build.
-- Two API containers behind Nginx (optional; one is sufficient for the prototype).
-- One worker container.
-- PostgreSQL, Redis, and MinIO with persistent volumes.
-- Nightly `pg_dump`/WAL archiving to off-host storage.
-- Prometheus/Grafana/Loki optional for observability.
+- One Windows or Linux machine running Node.js and MySQL 8.
+- Express serves the browser client and the REST API on port `3000`.
+- Optional HTTPS on port `3443` for camera, GPS and PWA installation.
+- Local MySQL instance on `127.0.0.1:3307` (or an existing MySQL server).
+- Proof-of-delivery images stored under `server/uploads/`.
+- MySQL dump for backups; no Redis, MinIO or container orchestrator required.
 
-Production scaling path: managed PostgreSQL with a read replica, multiple API instances behind a load balancer, Redis cluster, object storage service, and Kubernetes or ECS.
+Production scaling path: managed MySQL, multiple API instances behind a load balancer, shared file storage and a managed queue if notification volume grows.
 
 ---
 
@@ -232,13 +233,13 @@ Each module's `api` package contains controllers, request DTOs, response DTOs, a
 
 ### 3.5.4 Enforcement
 
-ArchUnit tests assert:
+Boundary rules in the delivered code:
 
-1. `domain` does not depend on `org.springframework`, `jakarta.persistence`, or web classes.
-2. `api` does not access `infrastructure` directly.
-3. No module depends on a forbidden module.
-4. Repository interfaces live in `domain`; implementations live in `infrastructure`.
-5. Controllers are only called through the API layer (no cross-controller calls).
+1. Route modules validate input and call shared data/stock helpers.
+2. SQL stays in the server; the browser never receives database credentials.
+3. Stock changes go through explicit transactions and movement helpers.
+4. Shared helpers do not import route modules, avoiding circular dependencies.
+5. Unit tests cover the pure utility and security helpers; module boundaries are checked in code review.
 
 ---
 
@@ -246,12 +247,11 @@ ArchUnit tests assert:
 
 ### 3.6.1 Authentication and authorization
 
-- Login verifies a bcrypt/Argon2id hash and issues a 15-minute JWT access token and a 7-day rotating refresh token.
-- Access tokens contain `sub`, `userId`, `roles`, `permissionsVersion`, `jti`, `iat`, `exp`.
-- Refresh tokens are stored hashed in `refresh_tokens`; reuse revokes the family.
-- Each endpoint declares a permission (e.g. `inventory:adjust`). A method security interceptor checks the current user's effective permissions.
-- Permission changes increment `permissionsVersion`, invalidating cached permissions.
-- Failed logins are rate-limited and recorded; five failures lock the account for 30 minutes.
+- Login verifies a scrypt password hash and creates a server-side session token.
+- Only the SHA-256 hash of the session token is stored in `sessions`; the browser holds the raw token.
+- Each protected route declares a permission (for example `inventory`). The auth middleware checks the current user's effective permissions.
+- Permission changes take effect on the next request; there is no separate token cache to invalidate.
+- Sign-in attempts are rate-limited and failed attempts are recorded in the audit log.
 - The UI hides unavailable actions but the server is always authoritative.
 
 ### 3.6.2 Validation and error handling
@@ -285,13 +285,13 @@ ArchUnit tests assert:
 
 ### 3.6.6 Caching
 
-- Redis caches user permissions and reference data (categories, locations) with short TTLs.
-- Inventory quantities are **not** cached in Redis; correctness requires the database.
+- The current release reads permissions and reference data directly from MySQL; there is no separate cache service.
+- Inventory quantities are **never** cached in the browser as an editable source of truth; correctness requires the database.
 - Dashboard counters may be cached for 30–60 seconds with an explicit “as of” timestamp.
 
 ### 3.6.7 File handling
 
-- Files are uploaded to MinIO via a pre-signed URL or API stream.
+- Proof-of-delivery files are uploaded to the local `server/uploads/` directory after type and size validation.
 - Metadata is stored in `attachments`.
 - Downloads require permission and generate short-lived pre-signed URLs.
 - Allowed MIME types and a 10 MB limit are enforced; images are scanned for malware in production.
@@ -309,7 +309,7 @@ ArchUnit tests assert:
 
 ### 3.7.1 System of record
 
-PostgreSQL is the single system of record. The schema (see [`05-database-design.md`](05-database-design.md)) is normalised to third normal form for operational data. Reporting uses read-only views and a small number of controlled denormalisations (e.g. movement ledger plus current inventory).
+MySQL is the single system of record. The schema (see [`05-database-design.md`](05-database-design.md)) is normalised for operational data. Reporting reads from the same database with indexed queries; the movement ledger and current buckets provide the audit trail and the current balance.
 
 ### 3.7.2 Stock consistency model
 
@@ -387,7 +387,7 @@ Cross-cutting behavior: timeouts, retries with backoff, circuit breaker, rate li
 | Layer | Control |
 |-------|---------|
 | Edge | TLS, HSTS, request size limits, rate limits, security headers |
-| Authentication | Short-lived JWT, rotating refresh tokens, lockout, password policy |
+| Authentication | Server-side sessions, scrypt password hashing, rate limits and password policy |
 | Authorization | Permission-based RBAC on every endpoint; row-level ownership where needed |
 | Input | Schema validation, parameterised queries, file type/size checks |
 | Output | HTML encoding, no sensitive fields in DTOs, masked logs |
@@ -411,20 +411,19 @@ Threat model highlights:
 
 | Concern | Implementation |
 |---------|----------------|
-| Health | `/actuator/health` with database, Redis, disk, and outbox lag checks |
-| Metrics | Micrometer → Prometheus: request latency, error rate, outbox backlog, job duration |
-| Dashboards | Grafana: API SLOs, DB connections, outbox lag, report failures, stock alerts |
-| Logs | JSON to stdout → Loki/ELK; correlation IDs; 30-day hot retention |
-| Tracing | OpenTelemetry traces for API and outbox handlers (optional) |
-| Alerts | High error rate, outbox backlog > 5 minutes, failed backup, disk > 80%, certificate expiry |
-| Runbooks | Backup/restore, certificate rotation, carrier outage, outbox dead-letter recovery |
+| Health | `GET /api/v1/health` checks the API and a database round-trip |
+| Audit | `audit_log` records sign-ins, stock changes, approvals and administrative actions |
+| Logs | Node console output for local development; centralised logs are a production option |
+| Notifications | Server-sent events plus the in-app notification list |
+| Alerts | Stock/expiry/integrity alerts are visible in the inventory workspace |
+| Runbooks | Database seed/reset, certificate setup and restore instructions live in the README |
 
 ### Backup and recovery
 
-- Nightly full `pg_dump` plus continuous WAL archiving.
-- Backups stored off-host and encrypted.
-- Monthly restore drill into a staging database; record RTO/RPO results.
-- Object storage versioning for POD/documents; lifecycle policy for temporary exports.
+- Use `mysqldump` for a logical backup of the `transitflow` database.
+- Store backups outside the project folder; the local `.env` and certificates are not backups.
+- Test a restore into a separate database before relying on it.
+- Uploaded proof-of-delivery files live under `server/uploads/` and should be copied with the database backup.
 
 ---
 
@@ -434,33 +433,32 @@ Threat model highlights:
 |-----|----------|-----------|--------------|
 | ADR-001 | Modular monolith, not microservices | Transactional stock correctness, small team, simple operations | Must enforce module boundaries; extraction later |
 | ADR-002 | Clean layering per module | Testable domain, framework independence | More interfaces/mappers than a plain CRUD app |
-| ADR-003 | PostgreSQL as system of record | ACID, constraints, reporting, JSONB | Vertical scaling limits; plan read replica |
+| ADR-003 | MySQL 8 as system of record | ACID, constraints, row locks and a simple local setup | Vertical scaling limits; plan a read replica later |
 | ADR-004 | Immutable stock movement ledger | Full traceability and reconciliation | Extra writes/storage; reporting must aggregate |
-| ADR-005 | Transactional outbox for side effects | No lost notifications/carrier calls; decouples latency | Eventual consistency; worker monitoring required |
-| ADR-006 | JWT + rotating refresh tokens | Stateless API scaling; revocable sessions | Token storage and rotation complexity |
+| ADR-005 | Notifications published after commit | No lost warehouse transaction; simple local runtime | A notification can be missed and is retried/logged |
+| ADR-006 | Server-side session tokens | Revocable sessions without a separate token service | Session table lookups on each request |
 | ADR-007 | Permission-based RBAC | Fine-grained least privilege | More permissions to manage; seed defaults |
-| ADR-008 | Idempotency keys for create operations | Safe retries on flaky networks | Extra table and cleanup job |
-| ADR-009 | PostgreSQL views for reporting | Fast delivery, single source of truth | Reports share OLTP resources; replica later |
+| ADR-008 | Database constraints plus row locks | Safe concurrent stock changes | Explicit transaction discipline in services |
+| ADR-009 | In-app reporting and CSV exports | Fast delivery from the operational database | Reporting shares OLTP resources |
 | ADR-010 | Soft delete for master data | Preserve history and foreign keys | Queries must filter `is_active`; purge policy needed |
-| ADR-011 | UTC storage, warehouse timezone display | Correct cross-timezone reporting | UI/API must convert consistently |
-| ADR-012 | S3-compatible object storage | Offload large files from DB | Extra service to operate; signed URL security |
+| ADR-011 | Local date/time display | Matches warehouse operations | Cross-timezone reporting needs explicit conversion |
+| ADR-012 | Local upload storage | No external object-storage dependency for the demo | Back up `server/uploads/` with the database |
 
 ---
 
 ## 3.12 Architecture fitness functions
 
-Automated checks in CI:
+Current checks:
 
-1. **ArchUnit** — dependency and layering rules.
-2. **OpenAPI contract tests** — implementation matches the documented API.
-3. **Schema migration test** — Flyway migrates an empty database and a copy of the previous version.
-4. **Stock invariant tests** — property-based tests assert no negative stock and movement/inventory reconciliation.
-5. **Module cycle test** — no cyclic package dependencies.
-6. **Performance smoke test** — k6 checks p95 targets on the critical endpoints.
-7. **Security scan** — dependency and container scanning; ZAP baseline on staging.
+1. **Unit tests** — utility formatting, validation, password hashing and permissions (`npm test`).
+2. **API/browser validation** — login, bootstrap, inventory workflows, mobile layout.
+3. **Seed/reset check** — a fresh `db:setup` load verifies the schema and demo data.
+4. **Future integration tests** — stock invariants under concurrent transactions.
+5. **Future performance tests** — latency targets on critical inventory endpoints.
+6. **Future security scan** — dependency review and ZAP baseline on staging.
 
 ---
 
 ## 3.13 Summary
 
-The architecture prioritises **correctness and traceability of stock** over distributed scalability. A modular monolith keeps transactions simple, while clean layering and explicit module boundaries preserve the option to extract services later. PostgreSQL constraints, row locks, optimistic versions, an immutable ledger, and a transactional outbox provide the reliability guarantees the warehouse needs. The design is intentionally boring in the best sense: proven patterns, few moving parts, and clear rules that a semester team can implement and defend.
+The architecture prioritises **correctness and traceability of stock** over distributed scalability. A modular monolith keeps transactions simple, while explicit route and service boundaries preserve the option to extract services later. MySQL constraints, row locks, explicit transactions, an immutable ledger and an audit trail provide the reliability guarantees the warehouse needs. The design is intentionally boring in the best sense: proven patterns, few moving parts, and clear rules that a semester team can implement and defend.

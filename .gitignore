@@ -8,6 +8,10 @@ __pycache__/
 *.pyc
 *.log
 *.zip
+*.dump
+*.sql.gz
+*.bak
+backups/
 *.ppt
 *.pptx
 docs/diagrams/

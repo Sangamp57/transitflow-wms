@@ -49,6 +49,14 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4 {
 
 ::selection { background: var(--tf-lime); color: var(--tf-green-dark); }
 
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 1200;
+  background: var(--tf-ink); color: #fff; padding: .65rem 1rem;
+  border-radius: 8px; font-weight: 700; font-size: .8rem;
+  transition: top .2s ease;
+}
+.skip-link:focus { top: 1rem; color: #fff; }
+
 /* --------------------------------------------------------------------------
    Buttons, badges, shared elements
    -------------------------------------------------------------------------- */
@@ -86,6 +94,10 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4 {
 }
 .btn-soft:hover { background: #dff1e7; color: var(--tf-green-dark); }
 .btn-sm { padding: .42rem .85rem; font-size: .8rem; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--tf-green);
+  outline-offset: 2px;
+}
 .btn-icon {
   width: 40px; height: 40px; padding: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;

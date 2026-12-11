@@ -3,9 +3,8 @@
 **Project title:** Development of a Logistics Transit Warehouse Operation and Maintenance System  
 **Product name:** Waypoint WMS  
 **Course:** Software Design and Architecture  
-**Team / student:** _[to be completed]_  
-**Supervisor:** _[to be completed]_  
-**Date:** _[to be completed]_
+**Team:** Sangam Paudel (leader), Krishna Magar, Md Jiarul Islam, Liza MST Sadia Afrin  
+**Date:** December 2026
 
 ---
 
@@ -15,7 +14,7 @@ A logistics transit warehouse temporarily stores goods while they move between a
 
 Waypoint WMS is a role-based, barcode-driven web system that digitises the complete transit warehouse cycle: goods registration, inbound receiving and quality checks, put-away and storage-location management, real-time inventory, outbound allocation, picking, packing, dispatch, and shipment tracking. It also provides the operational reports and maintenance controls needed to run the warehouse day to day.
 
-The system is designed as a **modular monolith** with a React web client and a Spring Boot REST API over PostgreSQL. The design emphasises transactional accuracy of stock, full auditability, simple deployment for a single warehouse, and a clear path to multi-warehouse or service-based scaling.
+The delivered system is a **modular monolith** with a vanilla JavaScript web client and an Express 5 REST API over MySQL 8. The design emphasises transactional accuracy of stock, full auditability, simple local deployment for a single warehouse, and a clear path to multi-warehouse or service-based scaling.
 
 ---
 
@@ -48,12 +47,12 @@ The project objectives, mapped directly to the course brief:
 
 | # | Objective | How Waypoint achieves it |
 |---|-----------|-----------------------------|
-| O1 | Manage warehouse information digitally | Central PostgreSQL master data for warehouses, zones, locations, products, customers, carriers |
+| O1 | Manage warehouse information digitally | Central MySQL master data for locations, products, customers and suppliers |
 | O2 | Record incoming and outgoing goods | Structured goods receipts, receipt lines, outbound orders, pick/pack/dispatch records |
 | O3 | Monitor inventory and storage locations | Real-time stock by product/lot/location, reservations, transfers, cycle counts, alerts |
 | O4 | Manage transportation and shipment information | Carrier records, shipment creation, tracking events, exceptions, proof of delivery |
 | O5 | Maintain warehouse employee information | User accounts, roles, permissions, activity audit trail |
-| O6 | Generate operational reports | Daily/monthly operations, inventory valuation, shipment performance, CSV/PDF/XLSX export |
+| O6 | Generate operational reports | Daily/monthly operations, inventory valuation, shipment performance and CSV export |
 | O7 | Improve efficiency, accuracy, and transparency | Barcode workflows, validation rules, immutable stock ledger, role-based dashboards |
 | O8 | Operate and maintain the system | Audit logs, health monitoring, backup records, maintenance tickets, notifications |
 
@@ -63,9 +62,9 @@ The project objectives, mapped directly to the course brief:
 
 Waypoint is a browser-based system with three logical parts:
 
-1. **Operations client** — a React single-page application used by warehouse staff on desktop terminals and barcode-equipped handheld devices.
-2. **Waypoint API** — a Spring Boot application containing the six course-level business areas (implemented as eight internal modules), security, validation, workflow rules, and reporting.
-3. **Data and integration layer** — PostgreSQL as the system of record, Redis for caching and token control, MinIO for documents and proof-of-delivery images, and adapters for carrier tracking APIs and email/SMS notifications.
+1. **Operations client** — a vanilla JavaScript single-page application used by warehouse staff on desktop terminals and barcode-equipped handheld devices.
+2. **Waypoint API** — an Express 5 application containing the six course-level business areas (implemented as separate route modules), security, validation, workflow rules, and reporting.
+3. **Data and integration layer** — MySQL 8 as the system of record, local file storage for proof-of-delivery images, server-sent events for live updates, and a tracking adapter for the course demo.
 
 ### Core workflow
 
@@ -134,7 +133,7 @@ Outbound order ──► Stock allocation (FIFO/FEFO) ──► Pick ──► P
 ### Constraints
 
 - The academic timeline requires a working prototype within one semester.
-- The solution must run on a modest single-server or Docker Compose environment.
+- The solution must run on a modest local machine with Node.js and MySQL; Docker is optional.
 - The design must use open-source technologies to avoid licence costs.
 - The system must comply with standard data-protection expectations for employee and customer data.
 
@@ -173,12 +172,12 @@ Outbound order ──► Stock allocation (FIFO/FEFO) ──► Pick ──► P
 
 | Module | Major features |
 |--------|----------------|
-| **1. User & Administration** | Login/logout, refresh tokens, user CRUD, role/permission management, password policy, account lockout, audit log viewer, system settings, backup records |
+| **1. User & Administration** | Login/logout, server-side sessions, user CRUD, role/permission management, password policy, account approval, audit log viewer and settings |
 | **2. Goods Registration** | Product categories, products/SKUs, barcodes, dimensions and weight, hazmat/temperature flags, customers, consignments, documents |
 | **3. Inbound Management** | Receipt creation from consignment, arrival, line-level receiving, quality check, damaged/short quantity capture, put-away task generation and confirmation |
 | **4. Inventory Management** | Stock by location/lot/status, available vs allocated quantity, location occupancy, stock transfers, cycle counts, adjustments with approval, low-stock/aging/expiry alerts, movement history |
 | **5. Outbound & Shipment Tracking** | Outbound orders, availability check, FIFO/FEFO allocation, pick tasks, packing, dispatch, carrier handover, shipment records, tracking events, exceptions, proof of delivery |
-| **6. Reports & Maintenance** | Daily operations report, monthly report, inventory valuation/aging, shipment performance, CSV/PDF/XLSX export, system health, audit logs, maintenance tickets, notifications |
+| **6. Reports & Maintenance** | Daily operations report, monthly report, inventory valuation/aging, shipment performance, CSV export, system health, audit logs and notifications |
 
 The six-module structure follows the course brief. **Shipment tracking** is implemented as a submodule of outbound operations because a shipment cannot exist without a dispatched outbound order, while remaining a distinct set of screens, APIs, and tables.
 
@@ -188,18 +187,17 @@ The six-module structure follows the course brief. **Shipment tracking** is impl
 
 | Concern | Choice | Rationale |
 |---------|--------|-----------|
-| Web client | React 18, TypeScript, Vite, Ant Design | Mature component library for data-heavy warehouse screens; strong typing; fast builds |
-| State/data | TanStack Query + React Hook Form + Zod | Server-state caching, form validation, predictable API integration |
-| API | Java 21, Spring Boot 3, Spring Security, Spring Data JPA, Bean Validation | Mature transaction support, security, and test ecosystem |
-| Database | PostgreSQL 16 | ACID transactions, strong constraints, JSONB for audit payloads, window functions for reports |
-| Migrations | Flyway | Versioned, repeatable schema changes |
-| Cache | Redis 7 | Token denylist, permission cache, dashboard counters |
-| Files | MinIO (S3 API) | Proof-of-delivery images, import/export files |
-| Reporting | JasperReports + CSV | PDF/XLSX templates, scheduled generation |
-| Testing | JUnit 5, Mockito, Testcontainers, Playwright, k6, OWASP ZAP | Unit → integration → E2E → performance → security |
-| Deployment | Docker Compose, Nginx, GitHub Actions | Reproducible local/prototype deployment, simple CI |
+| Web client | Vanilla JavaScript, Bootstrap 5, Leaflet, PWA shell | No build step, fast iteration and one shared codebase for desktop and floor mode |
+| State/data | Server bootstrap payload plus browser session token | One source of truth in MySQL; no separate client cache to reconcile |
+| API | Node.js 18+, Express 5 | Small, readable route modules and simple local deployment |
+| Database | MySQL 8.0 | ACID transactions, foreign keys, row locks and a relational reporting model |
+| Schema | `database/mysql/schema.sql` plus a seed script | Repeatable local setup; no separate migration server required for the course release |
+| Files | Local uploads directory | Proof-of-delivery images without an external object-storage dependency |
+| Reporting | In-app reports and CSV exports | Meets the course scope without a separate reporting service |
+| Testing | Node test runner, API smoke checks, manual browser validation | Fast unit feedback and credible end-to-end evidence |
+| Deployment | Local Node.js + MySQL, optional HTTPS | Runs on a student laptop and on a LAN for phone testing |
 
-The logical design does not depend on this stack; a Node/NestJS or .NET implementation can follow the same modules, contracts, and schema.
+The logical design does not depend on this stack; the same modules, contracts and schema can be implemented in another language or framework.
 
 ---
 

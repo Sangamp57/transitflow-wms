@@ -33,7 +33,7 @@ Waypoint manages the operations of a single logistics transit warehouse: goods r
 | **Shipment** | The carrier-facing movement of packages to the destination |
 | **Cycle count** | A scheduled partial stock count used to verify inventory accuracy |
 | **Movement ledger** | An append-only record of every stock change |
-| **Outbox** | A database table of domain events awaiting reliable publication |
+| **Notification event** | A server-sent event published after a committed change (the outbox pattern is a future scaling option) |
 | **RBAC** | Role-Based Access Control |
 
 ### 2.1.4 References
@@ -51,7 +51,7 @@ Waypoint manages the operations of a single logistics transit warehouse: goods r
 
 ### 2.2.1 Product perspective
 
-Waypoint is a new, self-contained system. It replaces paper registers and spreadsheets and integrates with external carrier tracking APIs, an email/SMS provider, and S3-compatible object storage. It does not replace the customer's ERP or accounting system; a future integration can exchange consignments, orders, and invoices through APIs.
+Waypoint is a new, self-contained system. It replaces paper registers and spreadsheets and integrates with a carrier tracking feed, an SMTP provider and local proof-of-delivery uploads. It does not replace the customer's ERP or accounting system; a future integration can exchange consignments, orders and invoices through APIs.
 
 ### 2.2.2 Product functions
 
@@ -83,14 +83,14 @@ Waypoint is a new, self-contained system. It replaces paper registers and spread
 - Modern browsers: Chrome, Edge, Firefox (latest two versions).
 - Desktop terminals (1366×768 or higher) and rugged handhelds/tablets (responsive layout).
 - USB/Bluetooth barcode scanners in keyboard-wedge mode.
-- Server: Linux container host; PostgreSQL 16; Redis 7; MinIO.
+- Server: Windows or Linux host with Node.js 18+ and MySQL 8.0; local uploads directory.
 - Network: warehouse LAN/Wi-Fi with internet access for carrier integration.
 
 ### 2.2.5 Design and implementation constraints
 
 - All timestamps stored in UTC and rendered in the warehouse timezone.
 - All stock changes must be transactional and auditable.
-- The system must run in Docker Compose on a single host for the prototype.
+- The system must run on a single local machine with Node.js and MySQL for the prototype.
 - Passwords must never be stored or logged in plaintext.
 - Public endpoints must use HTTPS in non-development environments.
 - The UI must remain usable on a 10-inch tablet.
@@ -102,7 +102,7 @@ Waypoint is a new, self-contained system. It replaces paper registers and spread
 - Carrier APIs support either polling or webhooks; manual tracking events are always available.
 - Email/SMS delivery is best-effort and does not block warehouse transactions.
 - The initial deployment serves one warehouse; the schema supports more.
-- The reporting database is the same PostgreSQL instance in release 1.
+- The reporting queries run against the same MySQL database in release 1.
 
 ---
 
@@ -114,7 +114,7 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 
 | ID | Requirement | Priority | Acceptance criteria |
 |----|-------------|----------|---------------------|
-| FR-UM-01 | The system shall authenticate users with email and password and issue a short-lived access token plus a rotating refresh token. | M | Valid credentials return tokens; invalid credentials return 401; access token expires in 15 minutes; refresh token is single-use. |
+| FR-UM-01 | The system shall authenticate users with email and password and create a server-side session token. | M | Valid credentials return a session token; invalid credentials return 401; the session expires after the configured lifetime (24 hours by default, extended when "remember me" is selected). |
 | FR-UM-02 | The system shall lock an account after five consecutive failed logins within 15 minutes. | M | Sixth attempt returns a locked message; lock expires after 30 minutes or is cleared by an administrator. |
 | FR-UM-03 | Administrators shall create, edit, deactivate, reactivate, and reset passwords for users. | M | Deactivated users cannot log in; email and employee code remain unique; password reset forces change at next login. |
 | FR-UM-04 | Administrators shall assign one or more roles to a user and manage role-permission mappings. | M | Effective permissions are the union of role permissions; changes apply at next request/token refresh. |
@@ -133,7 +133,7 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 | FR-GR-03 | Product records shall store name, description, category, unit of measure, barcode, weight, dimensions, volume, hazmat flag, temperature requirement, shelf life, and reorder level. | M | Invalid dimensions/weights are rejected; barcode scan finds the product. |
 | FR-GR-04 | Users with permission shall maintain customers (goods owners) with contact and address information. | M | Customer code and email are validated; deactivation preserves historical records. |
 | FR-GR-05 | Users with permission shall register a consignment with origin, destination, transport mode, expected arrival, customer, and item lines. | M | Consignment number is unique; at least one line is required; quantity must be positive. |
-| FR-GR-06 | Users shall attach documents/images to products, consignments, receipts, shipments, and maintenance tickets. | S | Allowed types and size limits enforced; files stored in object storage; metadata recorded. |
+| FR-GR-06 | Users shall attach documents/images to products, consignments, receipts, shipments, and maintenance tickets. | S | Allowed types and size limits enforced; files stored in the local uploads directory; metadata recorded. |
 | FR-GR-07 | Users shall search and filter goods, customers, and consignments by code, name, status, and date. | M | Results paginated and sortable; filters combine correctly. |
 | FR-GR-08 | Users shall generate and print a barcode/QR label for a product, receipt line, package, or shipment. | S | Label encodes the unique business code; printed label scans back to the same record. |
 | FR-GR-09 | The system shall support CSV import of products and customers with row-level validation results. | C | Valid rows are imported; invalid rows are reported with line numbers and reasons. |
@@ -193,7 +193,7 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 | FR-ST-04 | Users shall view a shipment timeline showing all events in chronological order. | M | Timeline includes source and status; latest event determines current status. |
 | FR-ST-05 | Users shall create, assign, investigate, and resolve shipment exceptions (delay, damage, loss, address, customs, refused). | M | Exception has owner and status; resolution notes required to close; open exceptions appear on dashboard. |
 | FR-ST-06 | Users shall upload proof of delivery (image/PDF) and record recipient name and delivery time. | S | Delivered status requires either POD or a reason for missing POD; file is linked to shipment. |
-| FR-ST-07 | The system shall notify the customer contact and relevant users when a shipment is dispatched, delayed, delivered, or returned. | S | Notification is queued through the outbox; failure does not roll back the shipment update. |
+| FR-ST-07 | The system shall notify the customer contact and relevant users when a shipment is dispatched, delayed, delivered, or returned. | S | Notification is published after commit; failure does not roll back the shipment update. |
 
 ### 2.3.7 Reports and maintenance (RM)
 
@@ -248,11 +248,10 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 
 | Interface | Direction | Protocol | Purpose |
 |-----------|-----------|----------|---------|
-| Carrier tracking API | Outbound/inbound | HTTPS/JSON | Poll tracking events, validate tracking numbers |
-| Carrier webhook | Inbound | HTTPS/JSON + HMAC | Receive real-time tracking events |
-| Email/SMS gateway | Outbound | HTTPS/JSON | Send notifications |
-| Object storage (S3/MinIO) | Outbound/inbound | S3 API | Store documents, POD images, report files |
-| Redis | Internal | RESP | Token denylist, cache, rate limiting |
+| Carrier tracking feed | Outbound/inbound | HTTPS/JSON | Receive demo tracking events and status updates |
+| SMTP mail provider | Outbound | SMTP | Send account and shipment notifications |
+| Local upload storage | Outbound/inbound | File system | Store proof-of-delivery images under `server/uploads/` |
+| MySQL | Internal | MySQL protocol | System of record for stock, orders, shipments, sessions and audit |
 
 ### 2.5.3 Hardware interfaces
 
@@ -291,7 +290,7 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 | NFR-AV-02 | Planned maintenance window | Outside 07:00–23:00 local time |
 | NFR-AV-03 | RPO | ≤ 15 minutes |
 | NFR-AV-04 | RTO | ≤ 4 hours |
-| NFR-AV-05 | Failed carrier notification must not fail the warehouse transaction | Outbox retry with backoff |
+| NFR-AV-05 | Failed carrier notification must not fail the warehouse transaction | Notification is published after commit; failures are logged and can be retried |
 | NFR-AV-06 | Graceful degradation | Read-only inventory/report access if carrier integration is down |
 
 ### 2.6.3 Security
@@ -299,7 +298,7 @@ Priority: **M** = must have (release 1), **S** = should have, **C** = could have
 | ID | Requirement |
 |----|-------------|
 | NFR-SE-01 | Passwords hashed with bcrypt (cost ≥ 12) or Argon2id; never reversible. |
-| NFR-SE-02 | JWT access tokens ≤ 15 minutes; refresh tokens rotated and revocable. |
+| NFR-SE-02 | Session tokens are stored server-side, hashed at rest and revocable at logout. |
 | NFR-SE-03 | RBAC enforced on every API endpoint and reflected in UI route guards. |
 | NFR-SE-04 | All input validated server-side; output encoded to prevent XSS; parameterised queries only. |
 | NFR-SE-05 | Protection against OWASP Top 10; security scan with zero critical findings at release. |

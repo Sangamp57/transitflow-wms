@@ -20,7 +20,7 @@ This document turns the design package into the two remaining course deliverable
 | 9 | Testing and results | Strategy, test cases, execution evidence, performance/security results, defects | `08-test-plan.md` + evidence | 7–9 |
 | 10 | Discussion | Trade-offs, limitations, lessons learned, what would change at scale | Architecture + results | 2–3 |
 | 11 | Conclusion and future work | Requirements met, contributions, roadmap (multi-warehouse, analytics, mobile) | All | 2 |
-| — | References | IEEE 830, ISO 29148, C4 model, Spring/PostgreSQL docs, carrier API docs | — | 1–2 |
+| — | References | IEEE 830, ISO 29148, C4 model, Express/MySQL docs, carrier API docs | — | 1–2 |
 | — | Appendices | SRS traceability matrix, API samples, schema, test logs, user guide | `09-...`, `database/` | 10+ |
 
 ### Formatting checklist
@@ -47,7 +47,7 @@ This document turns the design package into the two remaining course deliverable
 | 5 | Requirements | 65 requirements (49 must-have) and measurable NFRs | SRS highlights |
 | 6 | Architecture | Modular monolith + clean layers | C4 container diagram |
 | 7 | Why this architecture | Correctness, traceability, simplicity, evolution | Trade-off table + ADR highlights |
-| 8 | Stock integrity model | Ledger + locks + constraints + outbox | Receive/put-away sequence |
+| 8 | Stock integrity model | Ledger + row locks + constraints + audit | Receive/put-away sequence |
 | 9 | Use cases | Actor-to-module coverage | Use case overview |
 | 10 | Domain model | Core classes and relationships | Class diagram (core) |
 | 11 | Database design | 40+ tables, domain ERDs, views | ERD overview |
@@ -71,7 +71,7 @@ This document turns the design package into the two remaining course deliverable
 8. **Manager dashboard/report** → daily operations totals reconcile with the seeded dataset (1 min).
 9. **Audit log** → show the trace of the whole flow (30 s).
 
-If the live carrier API is unavailable, use the included webhook simulator or add a manual event; explain that the architecture uses an adapter and outbox precisely for this reason.
+If the live carrier API is unavailable, use the included simulator or add a manual tracking event; explain that the app separates carrier updates from the stock transaction.
 
 ---
 
@@ -81,15 +81,15 @@ If the live carrier API is unavailable, use the included webhook simulator or ad
 
 | Question | Answer outline |
 |----------|----------------|
-| Why a modular monolith instead of microservices? | Stock transactions need ACID; a small team cannot operate 7 services; module boundaries + ArchUnit preserve the option to extract later. |
-| How do you prevent overselling? | Row locks on inventory, allocation check against available, DB check constraint, and a concurrency test. |
-| What happens if the carrier API is down? | Dispatch commits; shipment is created with manual tracking; outbox/circuit breaker retries; no warehouse blockage. |
-| How is the stock ledger protected? | Append-only triggers on `stock_movements`, audit logs, and shipment events; corrections are new rows. |
-| How do you handle two clerks updating the same record? | Optimistic `version` + `If-Match` for general updates; pessimistic `FOR UPDATE` for stock buckets. |
-| Why PostgreSQL? | ACID, constraints, JSONB for audit payloads, window functions for reports, strong ecosystem. |
-| How is RBAC enforced? | JWT carries roles; endpoint permission checks; permissions version invalidates caches; UI hides actions but server is authoritative. |
-| How do reports avoid slowing operations? | Read-only views, indexes, async report runs, off-peak scheduling, future read replica. |
-| What is the outbox pattern? | Business change + event row in one transaction; a worker publishes later; guarantees no lost notifications/calls. |
+| Why a modular monolith instead of microservices? | Stock transactions need ACID; a small team cannot operate 7 services; explicit route/service boundaries preserve the option to extract later. |
+| How do you prevent overselling? | Row locks on stock buckets, allocation checks against available quantity, database constraints and rejected invalid deltas. |
+| What happens if the carrier API is down? | Dispatch still commits and creates the shipment; tracking can be updated manually and notification failures are logged. |
+| How is the stock ledger protected? | Application writes append movement rows; corrections are new movements; sensitive actions also write an audit row. |
+| How do you handle two clerks updating the same record? | Stock changes lock the relevant buckets with `SELECT ... FOR UPDATE` inside a transaction; invalid or stale operations are rejected. |
+| Why MySQL? | ACID transactions, foreign keys, row locks, wide hosting support and a simple local development path. |
+| How is RBAC enforced? | The server stores a session and checks permissions on every sensitive route; the UI hides actions but the API is authoritative. |
+| How do reports avoid slowing operations? | Indexed queries, pagination, in-app reports and CSV exports; a read replica is future work. |
+| What is the outbox pattern? | A future option for guaranteed event publication. The current app publishes notifications after commit through the SSE layer. |
 | How would you support multiple warehouses? | Schema already has `warehouse_id`; add row-level scoping, warehouse switcher, and transfer workflows. |
 | What was the hardest trade-off? | Correctness vs. simplicity: choosing a single database and modular monolith over distributed services. |
 | What would you do with two more months? | Multi-warehouse, customer tracking portal, analytics, mobile scanning, carrier integrations, read replica. |

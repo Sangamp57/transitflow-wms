@@ -18,6 +18,36 @@ The final diagram set is maintained locally in `docs/diagrams/` as editable SVG 
 
 The diagram exports and presentation files are intentionally not committed to the repository. The written models in the sections below remain the detailed specification in source control.
 
+### 4.1.1 As-built container view
+
+```mermaid
+flowchart LR
+  B["Browser SPA<br/>desktop + floor mode"] -->|JSON / SSE| A["Express 5 API"]
+  A -->|SQL · transactions| D[("MySQL 8")]
+  A --> F["Local uploads<br/>POD images"]
+  A --> C["Carrier / GPS adapter<br/>demo feed"]
+  A -->|SMTP| M["Mail provider"]
+```
+
+### 4.1.2 Core inventory relationships
+
+```mermaid
+erDiagram
+  customers ||--o{ outbound_orders : places
+  customers ||--o{ receipts : owns
+  products ||--o{ stock_buckets : stored_as
+  products ||--o{ receipt_lines : appears_on
+  products ||--o{ outbound_order_lines : appears_on
+  receipts ||--|{ receipt_lines : contains
+  outbound_orders ||--|{ outbound_order_lines : contains
+  outbound_orders ||--o{ order_allocations : reserves
+  stock_buckets ||--o{ order_allocations : supplies
+  outbound_orders ||--o{ pick_tasks : creates
+  outbound_orders ||--o{ shipments : dispatches
+  shipments ||--o{ shipment_events : has
+  users ||--o{ audit_log : acts_in
+```
+
 ---
 
 ## 4.2 Actors
@@ -155,7 +185,7 @@ The overview groups use cases by module. Detailed diagrams show the relationship
 | Preconditions | Shipment exists |
 | Trigger | Carrier sends a webhook, polling finds an event, or staff updates manually |
 | Main flow | 1. System verifies signature/idempotency. 2. System appends the event and updates shipment status. 3. System notifies relevant users/customer. 4. On a problem event, system opens an exception. 5. Staff assigns, investigates, and resolves with notes. |
-| Extensions | 1a. Invalid signature → 401, no event stored. 1b. Duplicate event → return 200, no change. 3a. Notification failure → retry via outbox. |
+| Extensions | 1a. Invalid signature → 401, no event stored. 1b. Duplicate event → return 200, no change. 3a. Notification failure → log and retry without rolling back the shipment update. |
 | Postconditions | Timeline updated; exception lifecycle recorded; shipment status current |
 | Requirements | FR-ST-02, FR-ST-03, FR-ST-04, FR-ST-05, FR-ST-06, FR-ST-07 |
 
@@ -294,7 +324,7 @@ Picking moves stock from a storage location to dispatch staging (two inventory r
 ### 4.5.5 Carrier tracking webhook
 
 
-The webhook controller verifies the HMAC signature and timestamp, inserts an idempotency record, appends the event, updates shipment status, and writes an outbox event. Duplicate external event IDs return 200 without side effects.
+The tracking adapter validates the event, appends it to the shipment timeline, updates shipment status and publishes a notification. Duplicate external event IDs are ignored without side effects.
 
 ### 4.5.6 Cycle count and adjustment
 

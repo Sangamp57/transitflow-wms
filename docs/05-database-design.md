@@ -1,7 +1,7 @@
 # 5. Database Design
 
 **Implementation:** MySQL 8.0 — `database/mysql/schema.sql`, loaded by `server/seed.js`  
-The MySQL schema is the single source of truth for the running application. The data model below uses database-neutral table and column names.
+The MySQL schema is the single source of truth for the running application. The data model below uses database-neutral table and column names. A few tables in this design, such as `outbox_events`, describe a future scaling option rather than the current schema; see [`00-as-built.md`](00-as-built.md).
 
 ---
 
@@ -39,7 +39,7 @@ Covers outbound orders, allocations, pick tasks, packages, carriers, shipments, 
 ### 5.2.4 Administration, reporting, and reliability
 
 
-Covers audit logs, notifications, report runs, maintenance tickets, backups, settings, refresh tokens, outbox events, and idempotency keys.
+Covers audit logs, notifications, report runs, settings, sessions and inventory history. Outbox events and idempotency keys are future scaling options.
 
 ---
 
@@ -121,7 +121,7 @@ Covers audit logs, notifications, report runs, maintenance tickets, backups, set
 | `audit_logs` | Security/business audit trail | Actor, action, entity, before/after JSON, IP, trace ID; append-only |
 | `notifications` | In-app messages | Read state consistency check |
 | `report_runs` | Async report jobs | Type, parameters, format, status, file key |
-| `system_settings` | Typed configuration | Key/value JSONB |
+| `system_settings` | Typed configuration | Key/value JSON |
 | `backups` | Backup records | Type/status/size/storage key |
 | `outbox_events` | Reliable event publication | Status, attempts, available time; partial pending index |
 | `idempotency_keys` | Safe retries | Unique key; request hash; stored response; expiry |
@@ -317,18 +317,18 @@ Archival uses `COPY`/partitioning or a scheduled job that moves rows to archive 
 
 ## 5.10 Backup and recovery
 
-- **Full backup:** nightly `pg_dump -Fc` (or physical base backup).
-- **Incremental:** continuous WAL archiving to off-host storage.
+- **Full backup:** nightly `mysqldump --single-transaction` of the `transitflow` database.
+- **Uploads:** copy `server/uploads/` with the database backup.
 - **Retention:** 7 daily, 4 weekly, 12 monthly.
 - **Encryption:** backups encrypted at rest; keys managed outside the database host.
-- **Restore test:** monthly restore into a staging database; verify row counts and key reports.
-- **RPO:** ≤ 15 minutes (WAL). **RTO:** ≤ 4 hours.
-- **Object storage:** versioning enabled for POD/documents; report files are reproducible.
+- **Restore test:** restore into a separate database and verify row counts and key reports.
+- **RPO:** depends on the backup schedule. **RTO:** time to restore the dump and uploads.
+- **Configuration:** `.env` and certificates are not database backups and must be stored separately.
 
 Example backup command:
 
 ```bash
-pg_dump -Fc -d transitflow -f /backups/transitflow_$(date +%Y%m%d_%H%M).dump
+mysqldump --single-transaction --routines --triggers transitflow > transitflow_$(date +%Y%m%d_%H%M).sql
 ```
 
 ---

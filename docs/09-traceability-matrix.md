@@ -10,7 +10,7 @@ This matrix links each functional requirement to its design, API, data, and veri
 
 | Requirement | Summary | Design (UC / diagram) | API | Tables | Tests |
 |-------------|---------|-----------------------|-----|--------|-------|
-| FR-UM-01 | Login with access + refresh tokens | UC-10, seq-login | `POST /auth/login`, `/auth/refresh` | `users`, `refresh_tokens` | TC-UM-01, TC-UM-02 |
+| FR-UM-01 | Login with a server-side session | UC-10, seq-login | `POST /auth/login`, `/auth/logout` | `users`, `sessions` | TC-UM-01, TC-UM-02 |
 | FR-UM-02 | Account lockout after 5 failures | UC-10, seq-login | `POST /auth/login` | `users` | TC-UM-03 |
 | FR-UM-03 | User CRUD / deactivate / reset | UC-10, class-admin | `/users`, `/users/{id}/status` | `users`, `user_roles` | TC-UM-05 |
 | FR-UM-04 | Role and permission management | UC-10, class-core | `/roles`, `/roles/{id}/permissions` | `roles`, `permissions`, `role_permissions`, `user_roles` | TC-UM-04, TC-SE-01 |
@@ -89,7 +89,7 @@ This matrix links each functional requirement to its design, API, data, and veri
 | FR-ST-04 | Shipment timeline | UC-08, UI S-20 | `GET /shipments/{id}/events` | `shipment_events` | TC-ST-08 |
 | FR-ST-05 | Exception management | UC-08, class-outbound | `/shipments/{id}/exceptions`, `/shipment-exceptions/{id}` | `shipment_exceptions` | TC-ST-06, E2E-04 |
 | FR-ST-06 | Proof of delivery | UC-08 | `POST /shipments/{id}/pod` | `attachments`, `shipments` | TC-ST-07 |
-| FR-ST-07 | Status notifications | UC-08, seq-carrier-webhook | Outbox handlers | `outbox_events`, `notifications` | TC-ST-09 |
+| FR-ST-07 | Status notifications | UC-08, seq-carrier-webhook | SSE notification layer | `notifications` | TC-ST-09 |
 
 ## 9.7 Reports and maintenance
 
@@ -101,9 +101,9 @@ This matrix links each functional requirement to its design, API, data, and veri
 | FR-RM-04 | Shipment performance | UC-09 | `GET /reports/shipment-performance` | `v_shipment_performance` | TC-RM-04 |
 | FR-RM-05 | Export and report runs | UC-09, seq-report | `/reports/runs`, `/download` | `report_runs`, `attachments` | TC-RM-05 |
 | FR-RM-06 | Dashboard KPIs | UI S-02 | `GET /dashboard/summary` | views | TC-RM-06 |
-| FR-RM-07 | System health | UI S-28 | `GET /system/health` | actuator + `outbox_events` | TC-RM-07 |
+| FR-RM-07 | System health | UI S-28 | `GET /api/v1/health` | health check + MySQL round-trip | TC-RM-07 |
 | FR-RM-08 | Maintenance tickets | UI S-28 | `/maintenance/tickets` | `maintenance_tickets` | TC-RM-08 |
-| FR-RM-09 | Notifications | UI S-29 | `/notifications` | `notifications`, outbox | TC-RM-09 |
+| FR-RM-09 | Notifications | UI S-29 | `/notifications`, `/events/stream` | `notifications` | TC-RM-09 |
 | FR-RM-10 | Retention | Database design §5.9 | Scheduled jobs | all transaction tables | Backup/retention review |
 
 ---
@@ -112,11 +112,11 @@ This matrix links each functional requirement to its design, API, data, and veri
 
 | NFR group | Design evidence | Verification |
 |-----------|-----------------|--------------|
-| Performance (NFR-PE) | Indexes, pagination, async reports, Redis cache | TC-PE-01 … TC-PE-06 |
-| Availability/reliability (NFR-AV) | Docker Compose, health checks, outbox retries, backups | TC-AV-01 … TC-AV-05 |
-| Security (NFR-SE) | JWT, RBAC, validation, audit, signed webhooks, rate limits | TC-SE-01 … TC-SE-10 |
-| Usability/accessibility (NFR-US) | Scanner-first UI, keyboard flows, WCAG AA tokens | TC-US-01 … TC-US-05 |
-| Maintainability (NFR-MA) | Modular monolith, clean layers, ArchUnit, Flyway, JSON logs | Architecture fitness functions, CI |
+| Performance (NFR-PE) | Indexed MySQL queries, pagination, in-app reports and CSV exports | TC-PE-01 … TC-PE-06 |
+| Availability/reliability (NFR-AV) | Health endpoint, database backups and a documented restore process | TC-AV-01 … TC-AV-05 |
+| Security (NFR-SE) | Server-side sessions, scrypt passwords, RBAC, validation, audit and rate limits | TC-SE-01 … TC-SE-10 |
+| Usability/accessibility (NFR-US) | Scanner-first UI, keyboard flows, focus states and responsive layout | TC-US-01 … TC-US-05 |
+| Maintainability (NFR-MA) | Modular monolith, route modules, shared helpers, unit tests and CI | `npm test`, GitHub Actions |
 | Compliance (NFR-CO) | Data minimisation, masking, retention policy | Audit/export review |
 
 ---
