@@ -1,0 +1,104 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eaf7ef', 'primaryTextColor': '#10231a', 'primaryBorderColor': '#1f9d63', 'lineColor': '#1f9d63', 'secondaryColor': '#f4f8f5', 'tertiaryColor': '#ffffff', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '16px', 'attributeBackgroundColorOdd': '#ffffff', 'attributeBackgroundColorEven': '#f4f8f5'}}}%%
+erDiagram
+  customers ||--o{ outbound_orders : places
+  customers ||--o{ receipts : owns
+  products ||--o{ stock_buckets : stored_as
+  products ||--o{ receipt_lines : appears_on
+  products ||--o{ outbound_order_lines : appears_on
+  products ||--o{ inventory_movements : changes
+  receipts ||--|{ receipt_lines : contains
+  outbound_orders ||--|{ outbound_order_lines : contains
+  outbound_orders ||--o{ order_allocations : reserves
+  stock_buckets ||--o{ order_allocations : supplies
+  outbound_orders ||--o{ pick_tasks : creates
+  outbound_orders ||--o{ shipments : dispatches
+  shipments ||--o{ shipment_events : tracks
+
+  customers {
+    bigint id PK
+    varchar code
+    varchar name
+    varchar contact
+  }
+  products {
+    bigint id PK
+    varchar sku
+    varchar name
+    int reorder_level
+    varchar status
+  }
+  stock_buckets {
+    bigint id PK
+    bigint product_id
+    varchar location_code
+    varchar lot
+    int on_hand
+    int allocated
+    int damaged
+    date expiry_date
+  }
+  inventory_movements {
+    bigint id PK
+    bigint product_id
+    varchar movement_type
+    int qty
+    varchar reference_no
+    datetime created_at
+  }
+  receipts {
+    bigint id PK
+    varchar receipt_no
+    bigint customer_id
+    varchar status
+    varchar dock
+  }
+  receipt_lines {
+    bigint id PK
+    bigint receipt_id
+    bigint product_id
+    int received_qty
+    int damaged_qty
+    varchar qc_result
+  }
+  outbound_orders {
+    bigint id PK
+    varchar order_no
+    bigint customer_id
+    varchar status
+    varchar priority
+  }
+  outbound_order_lines {
+    bigint id PK
+    bigint order_id
+    bigint product_id
+    int qty
+    int allocated_qty
+  }
+  order_allocations {
+    bigint id PK
+    bigint order_line_id
+    bigint bucket_id
+    int qty
+    varchar status
+  }
+  pick_tasks {
+    bigint id PK
+    bigint order_id
+    varchar sku
+    varchar location_code
+    varchar status
+  }
+  shipments {
+    bigint id PK
+    varchar shipment_no
+    bigint order_id
+    varchar carrier
+    varchar status
+  }
+  shipment_events {
+    bigint id PK
+    bigint shipment_id
+    varchar status
+    varchar location_name
+    datetime event_time
+  }

@@ -129,6 +129,10 @@ Typical flow: staff use the SPA over HTTPS; the API calls carrier and notificati
 
 The API and tracking simulation run in the same Node process for the course demo, keeping deployment and debugging simple.
 
+![As-built container architecture](images/architecture.png)
+
+*Mermaid source: [`images/src/architecture.mmd`](images/src/architecture.mmd).*
+
 ### 3.4.3 Level 3 — API components
 
 

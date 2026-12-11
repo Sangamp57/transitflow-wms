@@ -19,7 +19,11 @@ The MySQL schema is the single source of truth for the running application. The 
 
 ## 5.2 Entity-relationship overview
 
-The schema is presented as four domain ERDs so each can be read without visual overload.
+The schema is presented as four domains below; the Mermaid ERD shows the core operational relationships across products, stock, receipts, orders and shipments.
+
+![Core inventory and order ERD](images/database-erd.png)
+
+*Mermaid source: [`images/src/database-erd.mmd`](images/src/database-erd.mmd).*
 
 ### 5.2.1 Core and reference data
 

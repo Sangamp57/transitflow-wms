@@ -31,6 +31,7 @@ npm start
 | `server/` | Express API, MySQL data access, authentication, stock operations, tracking simulator and background events |
 | `database/mysql/` | MySQL schema, seed loader and helper scripts for the local database instance |
 | `docs/` | Project proposal, SRS, architecture, UML, database design, API design, UI notes, test plan and traceability matrix |
+| `docs/images/` | Mermaid-generated architecture, database ERD and inventory-flow diagrams |
 | `scripts/` | Local HTTPS certificate setup |
 
 ## Main features
@@ -51,6 +52,12 @@ npm start
 - CSV exports, audit log and administration screens
 - Installable PWA shell
 - Mobile “Floor mode” with barcode/QR scanning and manual code entry
+
+## Visual overview
+
+![Waypoint architecture](docs/images/architecture.png)
+
+The diagram sources are in [`docs/images/src/`](docs/images/src/). The core database model is shown in [`docs/05-database-design.md`](docs/05-database-design.md), and the inventory flow is in [`docs/00-as-built.md`](docs/00-as-built.md).
 
 ## Requirements
 
@@ -220,6 +227,7 @@ See `docs/06-api-design.md` for the detailed API contract.
 │   ├── schema.sql
 │   ├── start-mysql.ps1, stop-mysql.ps1
 ├── docs/
+│   └── images/        architecture, ERD and inventory flow (Mermaid)
 ├── scripts/
 ├── LICENSE
 └── README.md
@@ -228,6 +236,7 @@ See `docs/06-api-design.md` for the detailed API contract.
 ## Notes
 
 - The default database is `transitflow` on port `3307`.
+- `database/mysql/` contains the schema and setup scripts only. The live MySQL data directory, database dumps and `.env` passwords stay local and are ignored by Git.
 - Sessions are stored in MySQL and expire after 24 hours.
 - `npm run db:setup` resets the database and demo data.
 - The application is a course/demo project. It has not been hardened for public production use.
@@ -250,4 +259,4 @@ This project is released under the [MIT License](LICENSE).
 - [Test plan](docs/08-test-plan.md)
 - [Traceability matrix](docs/09-traceability-matrix.md)
 
-Presentation files and the final diagram exports are kept locally and are not committed to the repository.
+The presentation and the full UML/sequence diagram set are kept locally and are not committed. The architecture, database ERD and inventory-flow images in [`docs/images/`](docs/images/) are part of the repository.

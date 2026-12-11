@@ -1,0 +1,11 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eaf7ef', 'primaryTextColor': '#10231a', 'primaryBorderColor': '#1f9d63', 'lineColor': '#1f9d63', 'secondaryColor': '#f4f8f5', 'tertiaryColor': '#ffffff', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '16px'}, 'flowchart': {'curve': 'basis', 'nodeSpacing': 35, 'rankSpacing': 45}}}%%
+flowchart LR
+  R["Receive at dock"] --> Q["QC and count"]
+  Q --> P["Put away"]
+  P --> S[("Stock ledger")]
+  S --> A["FEFO allocation"]
+  A --> K["Pick and pack"]
+  K --> D["Dispatch"]
+  Q -.->|damage or short| X["Quarantine"]
+  X -.->|release| S
+  X -.->|dispose| W["Write off"]

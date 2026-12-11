@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eaf7ef', 'primaryTextColor': '#10231a', 'primaryBorderColor': '#1f9d63', 'lineColor': '#1f9d63', 'secondaryColor': '#f4f8f5', 'tertiaryColor': '#ffffff', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '16px'}, 'flowchart': {'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 50}}}%%
+flowchart TB
+  subgraph CLIENT["Browser client"]
+    direction LR
+    UI["Operations workspace"]
+    FLOOR["Floor mode"]
+    TRACK["Public tracking"]
+  end
+  subgraph API["Express 5 API"]
+    direction TB
+    AUTH["Auth + sessions + RBAC"]
+    ROUTES["Inbound / inventory / outbound<br/>waves / tracking / reports"]
+    EVENTS["SSE notifications"]
+  end
+  DB[("MySQL 8<br/>stock / orders / audit")]
+  FILES["Local uploads<br/>POD images"]
+  EXT["Carrier / GPS feed"]
+  UI --> AUTH
+  FLOOR --> AUTH
+  TRACK --> ROUTES
+  AUTH --> ROUTES
+  ROUTES --> DB
+  ROUTES --> FILES
+  EVENTS --> UI
+  EXT --> ROUTES

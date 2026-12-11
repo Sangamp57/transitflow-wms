@@ -16,7 +16,7 @@ The final diagram set is maintained locally in `docs/diagrams/` as editable SVG 
 5. Order to dispatch sequence
 6. Order and shipment states
 
-The diagram exports and presentation files are intentionally not committed to the repository. The written models in the sections below remain the detailed specification in source control.
+The full UML and sequence diagram set and the presentation file remain local. The as-built architecture, database ERD and inventory-flow images are committed under [`images/`](images/), with their Mermaid sources. The written models in the sections below remain the detailed specification in source control.
 
 ### 4.1.1 As-built container view
 

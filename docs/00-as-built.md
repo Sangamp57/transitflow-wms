@@ -53,6 +53,10 @@ The inventory module is the Group 04 focus area. It includes:
 - an inventory integrity check for negative, over-allocated, expired and stale stock
 - role-based access and an audit trail for sensitive changes
 
+![Inventory flow](images/inventory-flow.png)
+
+*Mermaid source: [`images/src/inventory-flow.mmd`](images/src/inventory-flow.mmd).*
+
 ## Running and testing
 
 ```powershell
