@@ -1,0 +1,80 @@
+# Waypoint WMS API examples
+#
+# Open this file with the VS Code REST Client extension, JetBrains HTTP Client
+# or any compatible .http runner. Start the server first with `npm start`.
+#
+# Replace <SEED_PASSWORD> with SEED_PASSWORD from your local .env.
+# Paste the token returned by the login request into @token.
+# Never save a real password or session token in this file.
+
+@baseUrl = http://localhost:3000/api/v1
+@token = paste-session-token-here
+@sku = SKU-AP-2001
+
+### Health check (no authentication)
+GET {{baseUrl}}/health
+
+### Sign in and copy the token from the response
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "inventory@transitflow.local",
+  "password": "<SEED_PASSWORD>"
+}
+
+### Current user and permissions
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Initial application payload
+GET {{baseUrl}}/bootstrap
+Authorization: Bearer {{token}}
+
+### Stock card with buckets and movement history
+GET {{baseUrl}}/inventory/stock-card/{{sku}}
+Authorization: Bearer {{token}}
+
+### Stock movements
+GET {{baseUrl}}/inventory/movements?limit=20
+Authorization: Bearer {{token}}
+
+### Transfer one unit to another location
+POST {{baseUrl}}/inventory/transfer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sku": "{{sku}}",
+  "destination": "STO-B-02-01",
+  "qty": 1,
+  "note": "Documentation example"
+}
+
+### Request a stock adjustment (manager approval is required)
+POST {{baseUrl}}/inventory/adjust
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sku": "{{sku}}",
+  "delta": -1,
+  "reason": "Cycle count variance",
+  "notes": "Example request; replace the reason before posting."
+}
+
+### List adjustment requests
+GET {{baseUrl}}/inventory/adjustments
+Authorization: Bearer {{token}}
+
+### Run the inventory integrity check
+GET {{baseUrl}}/inventory/reconciliation
+Authorization: Bearer {{token}}
+
+### Suppliers and lead times
+GET {{baseUrl}}/suppliers
+Authorization: Bearer {{token}}
+
+### Sign out
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
