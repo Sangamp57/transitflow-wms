@@ -7,16 +7,15 @@ This document describes the use case, class, sequence, activity, state, componen
 
 ## 4.1 Diagram set
 
-The final diagram set is maintained locally in `docs/diagrams/` as editable SVG sources and 2× PNG exports:
+The committed diagram set lives in [`images/`](images/) as Mermaid sources and 2× PNG exports:
 
-1. System context
-2. Container architecture
-3. Core data model
-4. Inbound to outbound flow
-5. Order to dispatch sequence
-6. Order and shipment states
+1. Container architecture
+2. Core database ERD
+3. Inventory flow
+4. UML class model
+5. Order-to-dispatch sequence
 
-The full UML and sequence diagram set and the presentation file remain local. The as-built architecture, database ERD and inventory-flow images are committed under [`images/`](images/), with their Mermaid sources. The written models in the sections below remain the detailed specification in source control.
+The presentation file remains local. The written models in the sections below remain the detailed specification in source control.
 
 ### 4.1.1 As-built container view
 
@@ -219,6 +218,10 @@ The overview groups use cases by module. Detailed diagrams show the relationship
 
 ## 4.4 Class model
 
+![Core UML class model](images/uml-class.png)
+
+*Mermaid source: [`images/src/uml-class.mmd`](images/src/uml-class.mmd).*
+
 ### 4.4.1 Core domain classes
 
 
@@ -295,14 +298,18 @@ Allocation policy is implemented with the Strategy pattern: `FifoAllocationPolic
 
 ## 4.5 Sequence diagrams
 
+![Order to dispatch sequence](images/sequence-order-dispatch.png)
+
+*Mermaid source: [`images/src/sequence-order-dispatch.mmd`](images/src/sequence-order-dispatch.mmd).*
+
 ### 4.5.1 Login and token refresh
 
 
-1. SPA posts credentials to `/api/v1/auth/login`.
-2. `AuthService` loads the user, checks lockout, and verifies the password hash.
-3. On success, it issues an access token and a hashed refresh token; failed attempts increment the counter and are audited.
-4. Subsequent requests carry `Authorization: Bearer …`; the security filter validates the signature, expiry, and permission version.
-5. When the access token expires, the SPA calls `/auth/refresh`; the old refresh token is revoked and replaced (rotation). Reuse of a revoked token revokes the whole token family.
+1. The SPA posts credentials to `/api/v1/auth/login`.
+2. The auth route loads the user, checks active/pending status and verifies the scrypt password hash.
+3. On success it creates a server-side session token; only the token hash is stored in `sessions`. Failed attempts are rate-limited and audited.
+4. Subsequent requests carry `Authorization: Bearer …`; the auth middleware looks up the session and loads the user's permissions.
+5. Logout deletes the session. Sessions expire after 24 hours by default, or 30 days when "remember me" is selected.
 
 ### 4.5.2 Receive and put away
 

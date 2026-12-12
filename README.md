@@ -31,7 +31,7 @@ npm start
 | `server/` | Express API, MySQL data access, authentication, stock operations, tracking simulator and background events |
 | `database/mysql/` | MySQL schema, seed loader and helper scripts for the local database instance |
 | `docs/` | Project proposal, SRS, architecture, UML, database design, API design, UI notes, test plan and traceability matrix |
-| `docs/images/` | Mermaid-generated architecture, database ERD and inventory-flow diagrams |
+| `docs/images/` | Mermaid-generated architecture, database ERD, inventory-flow, UML class and sequence diagrams |
 | `scripts/` | Local HTTPS certificate setup |
 
 ## Main features
@@ -57,7 +57,7 @@ npm start
 
 ![Waypoint architecture](docs/images/architecture.png)
 
-The diagram sources are in [`docs/images/src/`](docs/images/src/). The core database model is shown in [`docs/05-database-design.md`](docs/05-database-design.md), and the inventory flow is in [`docs/00-as-built.md`](docs/00-as-built.md).
+The diagram sources are in [`docs/images/src/`](docs/images/src/). The core database model is shown in [`docs/05-database-design.md`](docs/05-database-design.md), the inventory flow is in [`docs/00-as-built.md`](docs/00-as-built.md), and the UML class and order-dispatch sequence are in [`docs/04-uml-design.md`](docs/04-uml-design.md).
 
 ## Requirements
 
@@ -227,7 +227,7 @@ See `docs/06-api-design.md` for the detailed API contract.
 │   ├── schema.sql
 │   ├── start-mysql.ps1, stop-mysql.ps1
 ├── docs/
-│   └── images/        architecture, ERD and inventory flow (Mermaid)
+│   └── images/        architecture, ERD, inventory flow, UML and sequence (Mermaid)
 ├── scripts/
 ├── LICENSE
 └── README.md
@@ -259,4 +259,4 @@ This project is released under the [MIT License](LICENSE).
 - [Test plan](docs/08-test-plan.md)
 - [Traceability matrix](docs/09-traceability-matrix.md)
 
-The presentation and the full UML/sequence diagram set are kept locally and are not committed. The architecture, database ERD and inventory-flow images in [`docs/images/`](docs/images/) are part of the repository.
+The presentation file is kept locally and is not committed. The architecture, database ERD, inventory-flow, UML class and sequence images in [`docs/images/`](docs/images/) are part of the repository.

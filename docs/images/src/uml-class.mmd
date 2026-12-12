@@ -1,0 +1,96 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eaf7ef', 'primaryTextColor': '#10231a', 'primaryBorderColor': '#1f9d63', 'lineColor': '#1f9d63', 'secondaryColor': '#f4f8f5', 'tertiaryColor': '#ffffff', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '15px'}}}%%
+classDiagram
+  class User {
+    +int id
+    +string name
+    +string role
+    +string email
+    +login()
+  }
+  class Product {
+    +int id
+    +string sku
+    +string name
+    +int reorderLevel
+    +string status
+  }
+  class StockBucket {
+    +int id
+    +string locationCode
+    +string lot
+    +int onHand
+    +int allocated
+    +int damaged
+    +date expiryDate
+    +availableQty()
+  }
+  class InventoryMovement {
+    +int id
+    +string movementType
+    +int qty
+    +string referenceNo
+    +datetime createdAt
+  }
+  class Receipt {
+    +int id
+    +string receiptNo
+    +string status
+    +string dock
+  }
+  class ReceiptLine {
+    +int id
+    +int receivedQty
+    +int damagedQty
+    +string qcResult
+  }
+  class OutboundOrder {
+    +int id
+    +string orderNo
+    +string status
+    +string priority
+    +dispatch()
+  }
+  class OrderLine {
+    +int id
+    +int qty
+    +int allocatedQty
+  }
+  class OrderAllocation {
+    +int id
+    +int qty
+    +string status
+  }
+  class PickTask {
+    +int id
+    +string sku
+    +string locationCode
+    +int qty
+    +string status
+  }
+  class Shipment {
+    +int id
+    +string shipmentNo
+    +string carrier
+    +string status
+  }
+  class ShipmentEvent {
+    +int id
+    +string status
+    +string locationName
+    +datetime eventTime
+  }
+
+  User "1" --> "*" Receipt : creates
+  User "1" --> "*" OutboundOrder : creates
+  Product "1" --> "*" StockBucket : stocked_as
+  Product "1" --> "*" ReceiptLine : appears_on
+  Product "1" --> "*" OrderLine : appears_on
+  Product "1" --> "*" InventoryMovement : changes
+  Receipt "1" --> "*" ReceiptLine : contains
+  OutboundOrder "1" --> "*" OrderLine : contains
+  OutboundOrder "1" --> "*" OrderAllocation : reserves
+  StockBucket "1" --> "*" OrderAllocation : supplies
+  StockBucket "1" --> "*" InventoryMovement : records
+  OutboundOrder "1" --> "*" PickTask : creates
+  OutboundOrder "1" --> "1" Shipment : dispatches
+  Shipment "1" --> "*" ShipmentEvent : tracks

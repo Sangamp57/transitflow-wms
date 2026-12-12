@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eaf7ef', 'primaryTextColor': '#10231a', 'actorBkg': '#eaf7ef', 'actorBorder': '#1f9d63', 'actorTextColor': '#10231a', 'signalColor': '#1f9d63', 'signalTextColor': '#10231a', 'noteBkgColor': '#f4f8f5', 'noteBorderColor': '#1f9d63', 'fontFamily': 'Segoe UI, Arial, sans-serif', 'fontSize': '16px'}}}%%
+sequenceDiagram
+  actor Clerk as Outbound clerk
+  participant Web as Web app
+  participant API as Express API
+  participant DB as MySQL
+  participant Carrier as Carrier
+
+  Clerk->>Web: Create order and lines
+  Web->>API: POST /orders
+  API->>DB: BEGIN, validate and lock stock
+  DB-->>API: Available rows
+  API->>DB: Insert order, allocations, pick tasks
+  API->>DB: COMMIT
+  API-->>Web: 201 ALLOCATED and pick tasks
+  Web-->>Clerk: Pick list ready
+  Clerk->>Web: Confirm picks and pack
+  Web->>API: POST /tasks/confirm and /waves/pack
+  API->>DB: Update stock, order READY
+  Clerk->>Web: Dispatch
+  Web->>API: POST /orders/dispatch
+  API->>DB: Create shipment and event
+  API->>Carrier: Handover and tracking number
+  Carrier-->>API: Tracking webhook
+  API->>DB: Append tracking event
+  API-->>Web: SSE status update
