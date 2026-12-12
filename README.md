@@ -248,6 +248,7 @@ This project is released under the [MIT License](LICENSE).
 
 ## Documentation
 
+- [Final project report](Waypoint_Group04_Inventory_Report.docx)
 - [As-built implementation](docs/00-as-built.md)
 - [Project proposal](docs/01-project-proposal.md)
 - [Requirements specification](docs/02-srs.md)
