@@ -132,7 +132,7 @@ New registrations remain pending until an administrator approves them from **Adm
 
 ### First demo path
 
-If you are reviewing the project for the first time, this is a good 5–10 minute route:
+If you are reviewing the project for the first time, follow this route:
 
 1. Open **Dashboard** and look at the live shift brief, stock health and alerts.
 2. Open **Inventory**, filter **Low stock**, and open a product’s **Card** to see its location, lot, expiry and movement history.
@@ -237,8 +237,15 @@ See `docs/06-api-design.md` for the detailed API contract. Ready-to-run requests
 │   ├── schema.sql
 │   ├── start-mysql.ps1, stop-mysql.ps1
 ├── docs/
-│   └── images/        architecture, ERD, inventory flow, UML and sequence (Mermaid)
+│   ├── README.md      documentation index and reading paths
+│   ├── waypoint.http  API request examples
+│   └── images/
+│       ├── src/       Mermaid sources
+│       ├── screens/   application screenshots
+│       └── *.png      architecture, ERD, inventory flow, UML and sequence
 ├── scripts/
+├── CHANGELOG.md
+├── SECURITY.md
 ├── LICENSE
 └── README.md
 ```
