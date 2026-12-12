@@ -212,7 +212,7 @@ Main route groups:
 - `/users`, `/settings`, `/notifications` — administration and audit data
 - `/events/stream` — server-sent notification stream
 
-See `docs/06-api-design.md` for the detailed API contract.
+See `docs/06-api-design.md` for the detailed API contract. Ready-to-run requests are in [`docs/waypoint.http`](docs/waypoint.http).
 
 ## Project structure
 
@@ -269,5 +269,6 @@ This project is released under the [MIT License](LICENSE).
 - [UI/UX notes](docs/07-ui-ux-design.md)
 - [Test plan](docs/08-test-plan.md)
 - [Traceability matrix](docs/09-traceability-matrix.md)
+- [Changelog](CHANGELOG.md)
 
 The presentation file is kept locally and is not committed. The architecture, database ERD, inventory-flow, UML class and sequence images in [`docs/images/`](docs/images/) are part of the repository.
