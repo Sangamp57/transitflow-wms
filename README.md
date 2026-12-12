@@ -55,6 +55,16 @@ npm start
 
 ## Visual overview
 
+<p align="center">
+  <img src="docs/images/screens/dashboard.png" alt="Waypoint operations dashboard" width="49%">
+  <img src="docs/images/screens/inventory.png" alt="Waypoint inventory ledger" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/screens/landing.png" alt="Waypoint landing page" width="64%">
+  <img src="docs/images/screens/mobile-dashboard.png" alt="Waypoint dashboard on a phone" width="24%">
+</p>
+<p align="center"><em>Operations dashboard, inventory ledger, landing page and the responsive mobile dashboard.</em></p>
+
 ![Waypoint architecture](docs/images/architecture.png)
 
 The diagram sources are in [`docs/images/src/`](docs/images/src/). The core database model is shown in [`docs/05-database-design.md`](docs/05-database-design.md), the inventory flow is in [`docs/00-as-built.md`](docs/00-as-built.md), and the UML class and order-dispatch sequence are in [`docs/04-uml-design.md`](docs/04-uml-design.md).

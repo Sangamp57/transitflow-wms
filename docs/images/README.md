@@ -11,3 +11,14 @@ These diagrams are rendered from the Mermaid sources in `src/` and are committed
 | `sequence-order-dispatch.png` | `src/sequence-order-dispatch.mmd` | `docs/04-uml-design.md` |
 
 The PNGs are rendered at 2× resolution. Edit the `.mmd` source and re-render with a Mermaid renderer such as Kroki or Mermaid CLI. The presentation file stays local and is not part of this folder.
+
+## Application screenshots
+
+The [`screens/`](screens/) folder contains resized screenshots of the running application. They are used in the root README and show the current Waypoint theme and demo data.
+
+| Image | View |
+|---|---|
+| `screens/dashboard.png` | Operations dashboard with shift metrics, stock health and alerts |
+| `screens/inventory.png` | Inventory ledger with stock, allocation, expiry and row actions |
+| `screens/landing.png` | Public landing page |
+| `screens/mobile-dashboard.png` | Responsive dashboard at phone width |
