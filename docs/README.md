@@ -29,6 +29,12 @@ This folder contains the design, implementation and evaluation material for Wayp
 
 **Evaluation review:** [00-as-built.md](00-as-built.md) → [08-test-plan.md](08-test-plan.md) → [09-traceability-matrix.md](09-traceability-matrix.md).
 
+## Project policies
+
+- [Security policy](../SECURITY.md)
+- [Changelog](../CHANGELOG.md)
+- [MIT licence](../LICENSE)
+
 ## Diagrams and screenshots
 
 The [image catalog](images/README.md) lists every committed diagram, its Mermaid source and where it is used. Application screenshots are stored in [images/screens/](images/screens/) and shown in the root README.

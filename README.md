@@ -270,5 +270,6 @@ This project is released under the [MIT License](LICENSE).
 - [Test plan](docs/08-test-plan.md)
 - [Traceability matrix](docs/09-traceability-matrix.md)
 - [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
 
 The presentation file is kept locally and is not committed. The architecture, database ERD, inventory-flow, UML class and sequence images in [`docs/images/`](docs/images/) are part of the repository.
