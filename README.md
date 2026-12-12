@@ -248,6 +248,7 @@ This project is released under the [MIT License](LICENSE).
 
 ## Documentation
 
+- [Documentation index](docs/README.md)
 - [As-built implementation](docs/00-as-built.md)
 - [Project proposal](docs/01-project-proposal.md)
 - [Requirements specification](docs/02-srs.md)
